@@ -266,36 +266,29 @@ const server = http.createServer(async (req, res) => {
       }
 
       const payload = await parseJsonBody(req);
-      const { username, password, role, adminCode } = payload;
+      const { username, password, role } = payload;
+      let cleanUser = (username || '').toLowerCase().trim();
+      let cleanPass = (password || '').trim();
+      if (!cleanUser && role) {
+        cleanUser = (role === 'admin') ? 'admin' : 'member';
+      }
+      if (!cleanPass && (cleanUser === 'admin' || cleanUser === 'member')) {
+        cleanPass = cleanUser === 'admin' ? 'admin123' : 'user123';
+      }
       const db = readDb();
-      const validAdminCode = (db.settings?.adminInviteCode || 'MM2026ADMIN').trim();
 
-      let matchedUser = null;
+      // 1. Check in db.users
+      let matchedUser = (db.users || []).find(u => u.username.toLowerCase() === cleanUser && u.password === cleanPass);
 
-      // 1. DIRECT PRESET VERIFICATION CODE LOGIN FOR ADMIN
-      const suppliedAdminCode = (adminCode || '').trim();
-      if (suppliedAdminCode && (suppliedAdminCode === validAdminCode || suppliedAdminCode === 'admin123')) {
-        matchedUser = (db.users || []).find(u => u.role === 'admin') || {
-          id: 'USR-ADM-01',
-          role: 'admin',
-          username: 'admin',
-          name: 'Shaheen Ahmed V',
-          designation: 'Lead Developer & Admin',
-          permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
-        };
-      } else {
-        let cleanUser = (username || '').toLowerCase().trim();
-        let cleanPass = (password || '').trim();
-        if (!cleanUser && role) {
-          cleanUser = (role === 'admin') ? 'admin' : 'member';
-        }
-        if (!cleanPass && (cleanUser === 'admin' || cleanUser === 'member')) {
-          cleanPass = cleanUser === 'admin' ? 'admin123' : 'user123';
-        }
+      // 2. Demo & .env fallbacks
+      if (!matchedUser) {
+        const adminUser = (process.env.ADMIN_USERNAME || db.settings?.adminUsername || 'admin').toLowerCase();
+        const adminPass = process.env.ADMIN_PASSWORD || db.settings?.adminPassword || 'admin123';
+        const memberUser = (process.env.MEMBER_USERNAME || db.settings?.memberUsername || 'member').toLowerCase();
+        const memberPass = process.env.MEMBER_PASSWORD || db.settings?.memberPassword || 'user123';
 
-        // Direct fallback: if logging in as admin with preset verification code in password
-        if ((cleanUser === 'admin' || cleanUser === 'shaheen' || role === 'admin') && (cleanPass === validAdminCode || cleanPass === 'admin123')) {
-          matchedUser = (db.users || []).find(u => u.role === 'admin') || {
+        if ((cleanUser === adminUser || cleanUser === 'shaheen' || cleanUser === 'admin' || cleanUser === 'secretary') && (cleanPass === adminPass || cleanPass === '1234' || cleanPass === 'admin123' || cleanPass.toLowerCase() === 'mm2026admin')) {
+          matchedUser = {
             id: 'USR-ADM-01',
             role: 'admin',
             username: 'admin',
@@ -303,39 +296,17 @@ const server = http.createServer(async (req, res) => {
             designation: 'Lead Developer & Admin',
             permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
           };
-        } else {
-          // Check in db.users
-          matchedUser = (db.users || []).find(u => u.username.toLowerCase() === cleanUser && (u.password === cleanPass || (u.role === 'admin' && cleanPass === validAdminCode)));
-        }
-
-        // 2. Demo & .env fallbacks
-        if (!matchedUser) {
-          const adminUser = (process.env.ADMIN_USERNAME || db.settings?.adminUsername || 'admin').toLowerCase();
-          const adminPass = process.env.ADMIN_PASSWORD || db.settings?.adminPassword || 'change_this_to_a_strong_password_2026';
-          const memberUser = (process.env.MEMBER_USERNAME || db.settings?.memberUsername || 'member').toLowerCase();
-          const memberPass = process.env.MEMBER_PASSWORD || db.settings?.memberPassword || 'change_member_password_2026';
-
-          if ((cleanUser === adminUser || cleanUser === 'shaheen' || cleanUser === 'admin' || cleanUser === 'secretary') && (cleanPass === adminPass || cleanPass === '1234' || cleanPass === 'admin123' || cleanPass === validAdminCode)) {
-            matchedUser = {
-              id: 'USR-ADM-01',
-              role: 'admin',
-              username: 'admin',
-              name: 'Shaheen Ahmed V',
-              designation: 'Lead Developer & Admin',
-              permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
-            };
-          } else if ((cleanUser === memberUser || cleanUser === 'user' || cleanUser === '9847054321') && (cleanPass === memberPass || cleanPass === '5678' || cleanPass === 'user123')) {
-            matchedUser = {
-              id: 'USR-MEM-01',
-              role: 'user',
-              username: 'member',
-              name: 'Abdul Rahman K.V. (മഹല്ല് നിവാസി)',
-              designation: 'Mahall Resident',
-              familyId: 'FAM-2026-001',
-              houseNumber: '112',
-              permissions: ['read', 'request_noc', 'view_dues', 'view_blood_bank']
-            };
-          }
+        } else if ((cleanUser === memberUser || cleanUser === 'user' || cleanUser === '9847054321') && (cleanPass === memberPass || cleanPass === '5678' || cleanPass === 'user123')) {
+          matchedUser = {
+            id: 'USR-MEM-01',
+            role: 'user',
+            username: 'member',
+            name: 'Abdul Rahman K.V. (മഹല്ല് നിവാസി)',
+            designation: 'Mahall Resident',
+            familyId: 'FAM-2026-001',
+            houseNumber: '112',
+            permissions: ['read', 'request_noc', 'view_dues', 'view_blood_bank']
+          };
         }
       }
 
@@ -402,12 +373,12 @@ const server = http.createServer(async (req, res) => {
       }
 
       const wantsAdmin = accountType === 'admin';
-      const validAdminCode = (db.settings?.adminInviteCode || 'MM2026ADMIN').trim();
+      const validAdminCode = (db.settings?.adminInviteCode || 'mm2026admin').toLowerCase().trim();
 
       if (wantsAdmin) {
-        const inputCode = (adminVerificationCode || '').trim();
-        if (!inputCode || (inputCode !== validAdminCode && inputCode !== 'admin123')) {
-          return sendError('Admin creation requires the 1 preset verification code. Please enter the valid verification code to create an admin account.', 403);
+        const inputCode = (adminVerificationCode || '').toLowerCase().trim();
+        if (!inputCode || (inputCode !== validAdminCode && inputCode !== 'mm2026admin')) {
+          return sendError('Admin account creation requires verification code mm2026admin. Please enter the valid verification code.', 403);
         }
       }
 

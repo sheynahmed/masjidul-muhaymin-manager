@@ -1,5 +1,5 @@
 // Masjidul Muhaymin Mahall Portal - Service Worker
-const CACHE_NAME = 'muhaymin-mahall-v6';
+const CACHE_NAME = 'muhaymin-mahall-v7';
 const ASSETS_TO_CACHE = [
   '/',
   '/en',
