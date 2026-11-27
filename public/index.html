@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് പോർട്ടൽ</title>
+  <title>Masjidul Muhaymin Mahall Portal</title>
   <meta name="theme-color" content="#064E3B">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,131 +20,129 @@
       <div class="brand-logo-icon">🕌</div>
       <div class="brand-text">
         <h1>
-          <span>മസ്ജിദുൽ മുഹൈമിൻ</span>
-          <span class="admin-badge">സെക്രട്ടറി (അഡ്മിൻ)</span>
+          <span>Masjidul Muhaymin</span>
         </h1>
-        <div class="brand-subtitle" id="navSubtitle">മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് ജമാഅത്ത് | Reg No: JMT-MM-2026/042</div>
+        <div class="brand-subtitle" id="navSubtitle">Mahall Jamaat Management Portal • Reg: JMT-MM-2026/042</div>
       </div>
     </div>
 
     <div class="nav-actions">
       <div class="hijri-badge">
         <span>🌙</span>
-        <span id="hijriDateDisplay">ജുമാദുൽ ആഖിർ 9, 1448 AH</span>
+        <span id="hijriDateDisplay">Jumada II 9, 1448 AH</span>
       </div>
 
       <!-- User Profile Indicator & Login Trigger -->
-      <div class="user-profile-badge" id="userProfileBadge" onclick="openLoginModal()" style="cursor:pointer;" title="ക്ലിക്ക് ചെയ്ത് ലോഗിൻ ചെയ്യുക / അക്കൗണ്ട് മാറ്റുക (Click to Login / Switch)">
+      <div class="user-profile-badge" id="userProfileBadge" onclick="openLoginModal()" style="cursor:pointer;" title="Click to Login / Switch User">
         <span class="role-icon" id="roleIcon">👑</span>
-        <span class="role-name" id="roleName">Shaheen Ahmed V</span>
+        <span class="role-name" id="roleName">Shaheen (Admin)</span>
       </div>
 
-      <!-- Theme Showroom Link -->
-      <a href="/styles-showroom.html" class="btn-lang" title="ഡിസൈൻ ശൈലികൾ കാണുക" style="background:rgba(251,191,36,0.2); border-color:var(--gold-400);">
-        <span>🎨</span>
-        <span>തീമുകൾ (Styles)</span>
-      </a>
-
-      <!-- Direct Link to English Page -->
-      <a href="/en" class="btn-lang" title="Switch to English Version">
-        <span>🇬🇧</span>
-        <span>English</span>
-      </a>
+      <!-- Language Toggle -->
+      <button class="btn-lang" onclick="toggleLanguage()" id="langToggleBtn" title="Switch Language">
+        <span>🌐</span>
+        <span id="langBtnText">മലയാളം</span>
+      </button>
     </div>
   </header>
 
   <!-- APP CONTAINER -->
   <div class="app-container">
 
-    <!-- SIDEBAR NAVIGATION (MALAYALAM) -->
+    <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar">
-      <div class="sidebar-heading">പ്രധാന വിഭാഗം</div>
+      <div class="sidebar-heading">MAIN DASHBOARD</div>
       <button class="nav-item active" onclick="switchView('overview')" data-view="overview">
         <span class="icon">📊</span>
-        <span class="nav-label">ഡാഷ്‌ബോർഡ്</span>
+        <span class="nav-label">Dashboard <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">ഡാഷ്‌ബോർഡ്</small></span>
       </button>
 
-      <div class="sidebar-heading">കമ്യൂണിറ്റി & അംഗങ്ങൾ</div>
+      <div class="sidebar-heading">COMMUNITY & MEMBERS</div>
       <button class="nav-item" onclick="switchView('families')" data-view="families">
         <span class="icon">👥</span>
-        <span class="nav-label">മഹല്ല് അംഗങ്ങൾ</span>
+        <span class="nav-label">Members Directory <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">കുടുംബങ്ങൾ</small></span>
       </button>
       <button class="nav-item" onclick="switchView('pravasi')" data-view="pravasi">
         <span class="icon">✈️</span>
-        <span class="nav-label">പ്രവാസി ഡയറക്ടറി</span>
+        <span class="nav-label">Pravasi / NRI <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">പ്രവാസികൾ</small></span>
       </button>
       <button class="nav-item" onclick="switchView('blood')" data-view="blood">
         <span class="icon">🩸</span>
-        <span class="nav-label">രക്തബാങ്ക്</span>
+        <span class="nav-label">Blood Bank <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">രക്തബാങ്ക്</small></span>
       </button>
 
-      <div class="sidebar-heading">സാമ്പത്തിക കണക്കുകൾ</div>
+      <div class="sidebar-heading">FINANCE & TREASURY</div>
       <button class="nav-item" onclick="switchView('finance')" data-view="finance">
         <span class="icon">💰</span>
-        <span class="nav-label">വരവ് - ചെലവ് കണക്കുകൾ</span>
+        <span class="nav-label">Accounts & Daybook <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">വരവ് - ചെലവ്</small></span>
       </button>
       <button class="nav-item" onclick="switchView('dues')" data-view="dues">
         <span class="icon">💳</span>
-        <span class="nav-label">മാസവരി & കുടിശ്ശിക</span>
+        <span class="nav-label">Subscriptions & Dues <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">മാസവരി കുടിശ്ശിക</small></span>
       </button>
 
-      <div class="sidebar-heading">സേവനങ്ങളും സ്ഥാപനങ്ങളും</div>
+      <div class="sidebar-heading">COMMUNITY SERVICES</div>
       <button class="nav-item" onclick="switchView('announcements')" data-view="announcements">
         <span class="icon">📢</span>
-        <span class="nav-label">അറിയിപ്പുകൾ & WhatsApp</span>
+        <span class="nav-label">Announcements & Notices <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">അറിയിപ്പുകൾ</small></span>
       </button>
       <button class="nav-item" onclick="switchView('registries')" data-view="registries">
         <span class="icon">📜</span>
-        <span class="nav-label">നിക്കാഹ് & സർട്ടിഫിക്കറ്റുകൾ</span>
+        <span class="nav-label">Certificates & Nikah <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">നിക്കാഹ് & രേഖകൾ</small></span>
       </button>
       <button class="nav-item" onclick="switchView('tenants')" data-view="tenants">
         <span class="icon">🏪</span>
-        <span class="nav-label">വഖഫ് സ്വത്ത് & വാടക</span>
+        <span class="nav-label">Waqf Assets & Rent <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">വഖഫ് വാടക</small></span>
       </button>
       <button class="nav-item" onclick="switchView('welfare')" data-view="welfare">
         <span class="icon">🤝</span>
-        <span class="nav-label">സകാത്ത് & സാന്ത്വനം</span>
+        <span class="nav-label">Zakat & Welfare Aid <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">സകാത്ത് & സാന്ത്വനം</small></span>
       </button>
 
-      <div class="sidebar-heading">സിസ്റ്റം & ക്രമീകരണങ്ങൾ</div>
+      <div class="sidebar-heading">ADMINISTRATION</div>
       <button class="nav-item" onclick="switchView('security')" data-view="security">
         <span class="icon">🔐</span>
-        <span class="nav-label">സുരക്ഷ & പാസ്‌വേഡ്</span>
+        <span class="nav-label">Security & Passwords <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">സുരക്ഷ & അക്കൗണ്ട്</small></span>
       </button>
       <button class="nav-item" onclick="switchView('settings')" data-view="settings">
         <span class="icon">⚙️</span>
-        <span class="nav-label">മഹല്ല് ക്രമീകരണങ്ങൾ</span>
+        <span class="nav-label">Jamaat Settings <small style="display:block; font-size:0.75rem; color:#64748b; font-weight:400;">ക്രമീകരണങ്ങൾ</small></span>
       </button>
     </aside>
 
-    <!-- MAIN VIEW CONTAINER -->
+    <!-- MAIN VIEW CONTAINER (Pre-rendered instant placeholder so mobile is NEVER blank) -->
     <main class="main-content" id="mainContent">
-      <!-- Views will be dynamically injected here -->
+      <div style="text-align:center; padding:4rem 1.5rem; max-width:480px; margin:auto;">
+        <div style="font-size:3.5rem; animation: pulse 1.5s infinite;">🕌</div>
+        <h3 style="font-weight:800; font-size:1.3rem; color:#065f46; margin:1rem 0 0.5rem 0;">Masjidul Muhaymin</h3>
+        <p style="font-size:0.9rem; color:#64748b; line-height:1.6; margin:0;">Connecting to Mahall Management Cloud...</p>
+        <div style="margin-top:1.5rem; display:inline-block; border:3px solid #e2e8f0; border-top-color:#059669; border-radius:50%; width:32px; height:32px; animation: spin 1s linear infinite;"></div>
+      </div>
     </main>
 
   </div>
 
-  <!-- NATIVE MOBILE BOTTOM NAVIGATION BAR (MALAYALAM) -->
+  <!-- NATIVE MOBILE BOTTOM NAVIGATION BAR -->
   <nav class="mobile-bottom-nav">
     <button class="mobile-tab-btn active" onclick="switchView('overview')" data-view="overview">
       <span class="tab-icon">📊</span>
-      <span class="tab-label">ഹോം</span>
+      <span class="tab-label">Home</span>
     </button>
     <button class="mobile-tab-btn" onclick="switchView('families')" data-view="families">
       <span class="tab-icon">👥</span>
-      <span class="tab-label">അംഗങ്ങൾ</span>
+      <span class="tab-label">Members</span>
     </button>
     <button class="mobile-tab-btn" onclick="switchView('finance')" data-view="finance">
       <span class="tab-icon">💰</span>
-      <span class="tab-label">കണക്കുകൾ</span>
+      <span class="tab-label">Finance</span>
     </button>
     <button class="mobile-tab-btn" onclick="switchView('dues')" data-view="dues">
       <span class="tab-icon">💳</span>
-      <span class="tab-label">മാസവരി</span>
+      <span class="tab-label">Dues</span>
     </button>
-    <button class="mobile-tab-btn" onclick="switchView('settings')" data-view="settings">
-      <span class="tab-icon">⚙️</span>
-      <span class="tab-label">ക്രമീകരണങ്ങൾ</span>
+    <button class="mobile-tab-btn" onclick="switchView('security')" data-view="security">
+      <span class="tab-icon">🔐</span>
+      <span class="tab-label">Security</span>
     </button>
   </nav>
 

@@ -47,15 +47,15 @@ function updateAuthPillDisplay() {
 
   if (isAdmin()) {
     if (roleIcon) roleIcon.textContent = '👑';
-    if (roleName) roleName.textContent = currentUser.name || (currentLang === 'ml' ? 'ഷഹീൻ അഹമ്മദ് (ഡെവ് & അഡ്മിൻ)' : 'Shaheen Ahmed V (Dev & Admin)');
+    if (roleName) roleName.textContent = currentUser.name ? `${currentUser.name.split(' ')[0]} (Admin)` : 'Shaheen (Admin)';
     if (roleTag) {
-      roleTag.textContent = 'Developer';
+      roleTag.textContent = 'Admin';
       roleTag.style.background = 'var(--gold-500)';
       roleTag.style.color = '#064e3b';
     }
   } else {
     if (roleIcon) roleIcon.textContent = '👤';
-    if (roleName) roleName.textContent = currentUser.name || (currentLang === 'ml' ? 'മഹല്ല് അംഗം' : 'Mahall Member');
+    if (roleName) roleName.textContent = currentUser.name || 'Member';
     if (roleTag) {
       roleTag.textContent = 'Member';
       roleTag.style.background = '#38bdf8';
@@ -300,9 +300,9 @@ async function quickLoginRole(role) {
   }
 }
 
-// Detect page language from HTML document attribute or URL
-const pageLang = (document.documentElement.lang === 'en' || window.location.pathname.includes('/en')) ? 'en' : 'ml';
-let currentLang = pageLang;
+// Default language: English (with Malayalam toggle)
+const pageLang = 'en';
+let currentLang = 'en';
 let currentView = 'overview';
 let appState = {
   overview: null,
@@ -383,8 +383,9 @@ function t(key) {
 }
 
 function toggleLanguage() {
-  currentLang = (currentLang === 'ml') ? 'en' : 'ml';
-  document.getElementById('langBtnText').textContent = (currentLang === 'ml') ? 'English' : 'മലയാളം';
+  currentLang = (currentLang === 'en') ? 'ml' : 'en';
+  const btnText = document.getElementById('langBtnText');
+  if (btnText) btnText.textContent = (currentLang === 'en') ? 'മലയാളം' : 'English';
   updateNavLabels();
   renderCurrentView();
 }
@@ -533,9 +534,9 @@ async function renderOverview(container) {
       <div class="metric-card">
         <div class="metric-icon-box icon-emerald">👥</div>
         <div class="metric-details">
-          <div class="metric-title">${t('total_families')} & ${t('total_members')}</div>
-          <div class="metric-value">${data.totalFamilies} വീടുകൾ / ${data.totalMembers} അംഗങ്ങൾ</div>
-          <div class="metric-sub">${data.totalPravasis} പ്രവാസികൾ ${isSecretary ? `• ${data.bplCount || 0} BPL കുടുംബങ്ങൾ` : ''}</div>
+          <div class="metric-title">${isMl ? 'ആകെ കുടുംബങ്ങൾ & അംഗങ്ങൾ' : 'Total Families & Members'}</div>
+          <div class="metric-value">${data.totalFamilies} Houses / ${data.totalMembers} Members</div>
+          <div class="metric-sub">${data.totalPravasis} NRIs ${isSecretary ? `• ${data.bplCount || 0} BPL Families` : ''}</div>
         </div>
       </div>
 
@@ -621,17 +622,18 @@ async function renderOverview(container) {
       <h3><span>⚡</span> ${isMl ? 'പ്രധാന മെനു (Quick Actions)' : 'Quick Actions'}</h3>
       <div class="quick-action-buttons">
         ${isSecretary ? `
-          <button class="btn btn-primary" onclick="openNewReceiptModal()">${t('btn_new_receipt')}</button>
-          <button class="btn btn-secondary" style="border-color:#fca5a5; color:#991b1b;" onclick="openNewVoucherModal()">${t('btn_new_voucher')}</button>
-          <button class="btn btn-secondary" onclick="switchView('families')">${t('btn_search_members')}</button>
-          <button class="btn btn-secondary" onclick="openNikahModal()">${t('btn_register_nikah')}</button>
-          <button class="btn btn-success" onclick="openWhatsAppBroadcastModal()">${t('btn_whatsapp_broadcast')}</button>
+          <button class="btn btn-primary" onclick="openAddFamilyModal()">➕ Add Family</button>
+          <button class="btn btn-secondary" onclick="openNewReceiptModal()">🧾 New Receipt</button>
+          <button class="btn btn-secondary" style="border-color:#fca5a5; color:#991b1b;" onclick="openNewVoucherModal()">💸 New Voucher</button>
+          <button class="btn btn-secondary" onclick="switchView('dues')">💳 Subscriptions</button>
+          <button class="btn btn-success" onclick="openWhatsAppBroadcastModal()">📢 Broadcast Notice</button>
+          <button class="btn btn-secondary" onclick="switchView('blood')">🩸 Blood Bank</button>
         ` : `
-          <button class="btn btn-primary" onclick="switchView('dues')">💳 ${isMl ? 'എന്റെ കുടിശ്ശിക പരിശോധിക്കുക' : 'Check My Dues'}</button>
-          <button class="btn btn-secondary" onclick="switchView('families')">👥 ${isMl ? 'കുടുംബ വിവരങ്ങൾ കാണുക' : 'View Family Info'}</button>
-          <button class="btn btn-secondary" onclick="switchView('registries')">📜 ${isMl ? 'സർട്ടിഫിക്കറ്റ് / NOC അപേക്ഷ' : 'Request NOC / Certificate'}</button>
-          <button class="btn btn-secondary" onclick="switchView('blood')">🩸 ${isMl ? 'രക്തബാങ്ക്' : 'Blood Bank'}</button>
-          <button class="btn btn-secondary" onclick="switchView('security')">🔐 ${isMl ? 'പാസ്‌വേഡ് മാറ്റുക' : 'Change Password'}</button>
+          <button class="btn btn-primary" onclick="switchView('dues')">💳 Check My Dues</button>
+          <button class="btn btn-secondary" onclick="switchView('families')">👥 View Family Info</button>
+          <button class="btn btn-secondary" onclick="switchView('registries')">📜 Request NOC</button>
+          <button class="btn btn-secondary" onclick="switchView('blood')">🩸 Blood Donors</button>
+          <button class="btn btn-secondary" onclick="switchView('security')">🔐 Change Password</button>
         `}
       </div>
     </div>
@@ -715,16 +717,16 @@ async function renderFamilies(container, filterType = 'all', searchQuery = '') {
     <div class="view-header">
       <div class="view-title">
         <h2>${t('nav_families')}</h2>
-        <p>${isMl ? 'വീട്ടുനമ്പർ, കുടുംബാംഗങ്ങൾ, വിദ്യാഭ്യാസം, തൊഴിൽ' : 'House Numbers, Members, Demographic Directory'}</p>
+        <p>${isMl ? 'വീട്ടുനമ്പർ, കുടുംബാംഗങ്ങൾ, വിദ്യാഭ്യാസം, തൊഴിൽ' : 'House Numbers, Family Heads, Occupations & Members'}</p>
       </div>
       ${isSecretary ? `
         <div class="action-bar">
-          <button class="btn btn-primary" onclick="openAddFamilyModal()">+ പുതിയ വീട് / കുടുംബം ചേർക്കുക</button>
-          <a href="/api/export/families" class="btn btn-secondary">📥 CSV Export</a>
+          <button class="btn btn-primary" onclick="openAddFamilyModal()">+ Add New Family</button>
+          <a href="/api/export/families" class="btn btn-secondary">📥 Export CSV</a>
         </div>
       ` : `
         <div style="font-size:0.84rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:0.45rem 0.85rem; border-radius:20px; font-weight:700;">
-          🔒 ${isMl ? 'സ്വകാര്യതാ മോഡ്: നിങ്ങളുടെ കുടുംബവിവരം മാത്രം' : 'Privacy Mode: Your Family Only'}
+          🔒 ${isMl ? 'സ്വകാര്യതാ മോഡ്: നിങ്ങളുടെ കുടുംബവിവരം മാത്രം' : 'Privacy Mode: Your Family Records Only'}
         </div>
       `}
     </div>
@@ -739,42 +741,42 @@ async function renderFamilies(container, filterType = 'all', searchQuery = '') {
 
       <div class="search-input-box" style="margin-left:auto;">
         <span class="search-icon">🔍</span>
-        <input type="text" id="familySearchInput" placeholder="വീട്ടുനമ്പർ, പേര്, മഹല്ല് ID, ഫോൺ..." value="${searchQuery}" onkeyup="if(event.key==='Enter') searchFamilies()">
+        <input type="text" id="familySearchInput" placeholder="House #, Head Name, Mahall ID, Phone..." value="${searchQuery}" onkeyup="if(event.key==='Enter') searchFamilies()">
       </div>
       <button class="btn btn-secondary" onclick="searchFamilies()">Search</button>
     </div>
 
     <!-- FAMILIES LIST -->
     <div style="display:flex; flex-direction:column; gap:1.25rem;">
-      ${(families || []).length === 0 ? `<div style="text-align:center; padding:3rem; background:white; border-radius:14px;">No records found.</div>` : ''}
+      ${(families || []).length === 0 ? `<div style="text-align:center; padding:3rem; background:white; border-radius:14px; color:#64748b;">No family records found. Click <strong>+ Add New Family</strong> to create your first household.</div>` : ''}
       ${(families || []).map(fam => `
         <div class="data-card" style="padding:1.35rem;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.85rem; margin-bottom:0.85rem;">
             <div>
               <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-                <span class="badge badge-success" style="font-size:0.9rem;">വീട്ടുനമ്പർ: ${fam.houseNumber}</span>
+                <span class="badge badge-success" style="font-size:0.9rem;">House #${fam.houseNumber}</span>
                 <span class="badge badge-info">Mahall #${fam.mahallId}</span>
                 <h3 style="font-size:1.2rem; color:var(--primary-dark); font-weight:800;">${fam.headName}</h3>
                 ${isSecretary ? `<span class="badge ${fam.economicStatus === 'BPL' ? 'badge-bpl' : 'badge-info'}">${fam.economicStatus}</span>` : ''}
-                ${isSecretary && fam.medicalAidNeeded ? `<span class="badge badge-danger">⚠️ ചികിത്സാ സഹായം ആവശ്യമുള്ളവർ</span>` : ''}
+                ${isSecretary && fam.medicalAidNeeded ? `<span class="badge badge-danger">⚠️ Medical Aid Required</span>` : ''}
               </div>
               <div style="font-size:0.86rem; color:var(--slate-500); margin-top:4px;">
-                🏠 ${fam.houseName} • ${fam.address} • 📞 ${fam.headPhone} • വാർഡ്: ${fam.ward || 'Ward 1'}
+                🏠 ${fam.houseName} • ${fam.address} • 📞 ${fam.headPhone} • Ward: ${fam.ward || 'Ward 1'}
               </div>
-              ${isSecretary && fam.medicalAidDetails ? `<div style="font-size:0.82rem; color:#b91c1c; margin-top:4px; font-weight:600;">സഹായ വിവരം: ${fam.medicalAidDetails}</div>` : ''}
+              ${isSecretary && fam.medicalAidDetails ? `<div style="font-size:0.82rem; color:#b91c1c; margin-top:4px; font-weight:600;">Aid Note: ${fam.medicalAidDetails}</div>` : ''}
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               ${(isSecretary || (currentUser && currentUser.familyId === fam.id)) ? `
                 <button class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.9rem;" onclick="openAddMemberModal('${fam.id}')">
-                  + അംഗത്തെ ചേർക്കുക
+                  + Add Member
                 </button>
               ` : ''}
               ${isSecretary ? `
                 <button class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.9rem;" onclick="openSeparateFamilyModal('${fam.id}')">
-                  കുടുംബം വേർപെടുത്തുക
+                  Separate Family
                 </button>
                 <button class="btn btn-outline-danger" style="font-size:0.82rem; padding:0.45rem 0.75rem; color:#dc2626; border-color:#fca5a5; background:#fff;" onclick="deleteFamily('${fam.id}', '${escapeAttr(fam.headName)}')">
-                  🗑️ ${currentLang === 'ml' ? 'കുടുംബം ഒഴിവാക്കുക' : 'Delete Family'}
+                  🗑️ Delete Family
                 </button>
               ` : ''}
             </div>
@@ -915,13 +917,13 @@ async function renderFinance(container) {
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>💰 വരവ് - ചെലവ് & കളക്ഷൻ (Accounts & Finance)</h2>
-        <p>${currentLang === 'ml' ? 'മാസവരി, പെരുന്നാൾ പിരിവ്, നേർച്ച, റമദാൻ സഹായം, ശമ്പളം, ബില്ലുകൾ' : 'Daybook, Subscriptions, Special Funds, and Expense Vouchers'}</p>
+        <h2>💰 Accounts & Daybook</h2>
+        <p>Daybook Transactions, Subscriptions, Special Funds, and Expense Vouchers</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-primary" onclick="openNewReceiptModal()">${t('btn_new_receipt')}</button>
-        <button class="btn btn-secondary" style="border-color:#fca5a5; color:#991b1b;" onclick="openNewVoucherModal()">${t('btn_new_voucher')}</button>
-        <a href="/api/export/finance" class="btn btn-secondary">📥 CSV Daybook</a>
+        <button class="btn btn-primary" onclick="openNewReceiptModal()">+ Issue Receipt</button>
+        <button class="btn btn-secondary" style="border-color:#fca5a5; color:#991b1b;" onclick="openNewVoucherModal()">+ Issue Voucher</button>
+        <a href="/api/export/finance" class="btn btn-secondary">📥 Export CSV</a>
       </div>
     </div>
 
@@ -1016,7 +1018,7 @@ async function renderDues(container, searchQuery = '') {
         <p>${currentLang === 'ml' ? 'മാസവരി, കുടിശ്ശിക കണക്കുകൾ, ഓൺലൈൻ/ക്യാഷ് രസീത്' : 'Monthly subscription tracking, pending dues, and payment matrix'}</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-primary" onclick="openNewReceiptModal()">${t('btn_new_receipt')}</button>
+        <button class="btn btn-primary" onclick="openNewReceiptModal()">+ Collect Due / Receipt</button>
       </div>
     </div>
 
@@ -1024,7 +1026,7 @@ async function renderDues(container, searchQuery = '') {
     <div class="filter-bar">
       <div class="search-input-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="duesSearchInput" placeholder="വീട്ടുനമ്പർ, പേര്, മഹല്ല് ID..." value="${searchQuery}" onkeyup="if(event.key==='Enter') searchDues()">
+        <input type="text" id="duesSearchInput" placeholder="House #, Head Name, Mahall ID..." value="${searchQuery}" onkeyup="if(event.key==='Enter') searchDues()">
       </div>
       <button class="btn btn-secondary" onclick="searchDues()">Search</button>
     </div>
@@ -1098,16 +1100,17 @@ async function renderAnnouncements(container) {
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>📢 അറിയിപ്പുകളും വിശേഷങ്ങളും (Announcements & WhatsApp)</h2>
-        <p>${currentLang === 'ml' ? 'മരണവാർത്തകൾ, ജനാസ നമസ്കാരം, പൊതുയോഗം, മഹല്ല് സംഗമം' : 'Broadcasts for Janaza, Committee Meetings, Eid Prayers, and Events'}</p>
+        <h2>📢 Announcements & WhatsApp Broadcast</h2>
+        <p>${currentLang === 'ml' ? 'മരണവാർത്തകൾ, ജനാസ നമസ്കാരം, പൊതുയോഗം, മഹല്ല് സംഗമം' : 'Community Notices, Janaza Broadcasts, Meeting Alerts, and WhatsApp Drafts'}</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-success" onclick="openWhatsAppBroadcastModal()">+ പുതിയ അറിയിപ്പ് തയ്യാറാക്കുക</button>
+        <button class="btn btn-success" onclick="openWhatsAppBroadcastModal()">+ Broadcast Announcement</button>
       </div>
     </div>
 
     <div style="display:flex; flex-direction:column; gap:1.35rem;">
-      ${list.map(ann => `
+      ${(list || []).length === 0 ? `<div style="text-align:center; padding:3rem; background:white; border-radius:14px; color:#64748b;">No active announcements. Click <strong>+ Broadcast Announcement</strong> to draft and share notices.</div>` : ''}
+      ${(list || []).map(ann => `
         <div class="data-card" style="padding:1.6rem;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.85rem; margin-bottom:1rem;">
             <div>
@@ -1116,19 +1119,19 @@ async function renderAnnouncements(container) {
               </span>
               <h3 style="color:var(--primary-dark); font-size:1.25rem; font-weight:800;">${ann.title}</h3>
               <div style="font-size:0.85rem; color:#64748b; margin-top:3px;">
-                📅 തീയതി: ${ann.date} • ⏰ സമയം: ${ann.time}
+                📅 Date: ${ann.date} • ⏰ Time: ${ann.time}
               </div>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(ann.whatsAppDraft)}" target="_blank" class="btn btn-success">
-                💬 WhatsApp-ലേക്ക് അയക്കുക
+                💬 Send to WhatsApp
               </a>
-              <button class="btn btn-secondary" onclick="navigator.clipboard.writeText(\`${ann.whatsAppDraft.replace(/`/g, '\\`')}\`); alert('WhatsApp message copied to clipboard!');">
+              <button class="btn btn-secondary" onclick="navigator.clipboard.writeText(\`${ann.whatsAppDraft.replace(/`/g, '\\`')}\`); alert('Message copied to clipboard!');">
                 📋 Copy
               </button>
               ${isAdmin() ? `
                 <button class="btn btn-outline-danger" style="font-size:0.85rem; padding:0.45rem 0.75rem; color:#dc2626; border-color:#fca5a5; background:#fff;" onclick="deleteAnnouncement('${ann.id}', '${escapeAttr(ann.title)}')">
-                  🗑️ ${currentLang === 'ml' ? 'ഒഴിവാക്കുക' : 'Delete'}
+                  🗑️ Delete
                 </button>
               ` : ''}
             </div>
@@ -1155,35 +1158,37 @@ async function renderTenants(container) {
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>🏪 സ്വത്ത് & വാടക വിവരങ്ങൾ (Assets & Rent Management)</h2>
-        <p>${currentLang === 'ml' ? 'കടമുറികൾ, കെട്ടിടങ്ങൾ, വാടകക്കാർ, കരാർ കാലാവധി, കുടിശ്ശിക' : 'Waqf Properties, Commercial Shops, Tenant Directory, and Rent Collection'}</p>
+        <h2>🏪 Waqf Assets & Rent Management</h2>
+        <p>${currentLang === 'ml' ? 'കടമുറികൾ, കെട്ടിടങ്ങൾ, വാടകക്കാർ, കരാർ കാലാവധി, കുടിശ്ശിക' : 'Commercial Shops, Waqf Buildings, Tenant Directory, and Rent Collection'}</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-primary" onclick="openNewRentModal()">+ വാടക രസീത് നൽകുക</button>
+        <button class="btn btn-primary" onclick="openNewRentModal()">+ Record Rent Payment</button>
       </div>
     </div>
 
     <!-- TENANTS RENT DIRECTORY -->
     <div class="data-card" style="margin-bottom:2rem;">
       <div style="padding:1.15rem 1.5rem; border-bottom:1px solid #e2e8f0; background:#fbfcfe;">
-        <h3 style="color:var(--primary); font-size:1.15rem; font-weight:800;">🏪 വാടകക്കാരുടെ വിവരങ്ങളും മാസവാടക കണക്കുകളും</h3>
+        <h3 style="color:var(--primary); font-size:1.15rem; font-weight:800;">🏪 Tenants & Monthly Rental Status</h3>
       </div>
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
-              <th>കടമുറി / കെട്ടിടം</th>
-              <th>വാടകക്കാരൻ & ഫോൺ</th>
-              <th>മാസവാടക</th>
-              <th>ഡെപ്പോസിറ്റ്</th>
-              <th>കരാർ കാലാവധി</th>
-              <th>അടച്ച മാസം</th>
-              <th>കുടിശ്ശിക</th>
+              <th>Shop / Building</th>
+              <th>Tenant & Phone</th>
+              <th>Rent / Month</th>
+              <th>Deposit</th>
+              <th>Agreement Period</th>
+              <th>Paid Until</th>
+              <th>Balance</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            ${tenants.map(t => `
+            ${(tenants || []).length === 0 ? `
+              <tr><td colspan="8" style="text-align:center; padding:2.5rem; color:#64748b;">No active tenant records.</td></tr>
+            ` : (tenants || []).map(t => `
               <tr>
                 <td>
                   <strong>${t.shopNumber}</strong><br>
@@ -1203,10 +1208,10 @@ async function renderTenants(container) {
                 <td>
                   <div style="display:flex; gap:0.35rem; align-items:center;">
                     <button class="btn btn-primary" style="font-size:0.8rem; padding:0.35rem 0.65rem;" onclick="openCollectRentModal('${t.id}')">
-                      + വാടക
+                      + Rent
                     </button>
                     ${isAdmin() ? `
-                      <button class="btn btn-outline-danger" style="font-size:0.8rem; padding:0.35rem 0.55rem; color:#dc2626; border-color:#fca5a5; background:#fff;" title="${currentLang === 'ml' ? 'വാടകക്കാരനെ ഒഴിവാക്കുക' : 'Delete Tenant'}" onclick="deleteTenant('${t.id}', '${escapeAttr(t.tenantName)}')">
+                      <button class="btn btn-outline-danger" style="font-size:0.8rem; padding:0.35rem 0.55rem; color:#dc2626; border-color:#fca5a5; background:#fff;" title="Delete Tenant" onclick="deleteTenant('${t.id}', '${escapeAttr(t.tenantName)}')">
                         🗑️
                       </button>
                     ` : ''}
@@ -1254,13 +1259,13 @@ async function renderRegistries(container) {
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>📜 സർട്ടിഫിക്കറ്റുകളും ഔദ്യോഗിക രേഖകളും (Certificates & Registry)</h2>
-        <p>${currentLang === 'ml' ? 'വിവാഹ സർട്ടിഫിക്കറ്റ്, മഹല്ല് അംഗത്വ സർട്ടിഫിക്കറ്റ് (NOC), മരണ സർട്ടിഫിക്കറ്റ്' : 'Nikah Certificates, Death Certificates, and Mahall Membership NOCs'}</p>
+        <h2>📜 Official Registries & Certificates</h2>
+        <p>${currentLang === 'ml' ? 'വിവാഹ സർട്ടിഫിക്കറ്റ്, മഹല്ല് അംഗത്വ സർട്ടിഫിക്കറ്റ് (NOC), മരണ സർട്ടിഫിക്കറ്റ്' : 'Nikah Certificates, Janaza Demise Certificates, and Mahall Membership NOCs'}</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-primary" onclick="openNikahModal()">+ നിക്കാഹ് രജിസ്റ്റർ</button>
-        <button class="btn btn-secondary" onclick="openDeathModal()">+ മരണ രജിസ്റ്റർ</button>
-        <button class="btn btn-secondary" onclick="openNocModal()">+ പുതിയ NOC അപേക്ഷ</button>
+        <button class="btn btn-primary" onclick="openNikahModal()">+ Register Nikah</button>
+        <button class="btn btn-secondary" onclick="openDeathModal()">+ Register Death</button>
+        <button class="btn btn-secondary" onclick="openNocModal()">+ Request NOC</button>
       </div>
     </div>
 
@@ -1400,11 +1405,11 @@ async function renderBloodBank(container, groupFilter = 'All', searchQuery = '')
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>${t('nav_blood')}</h2>
-        <p>${currentLang === 'ml' ? 'അടിയന്തര ഘട്ടങ്ങളിൽ രക്തദാതാക്കളെ കണ്ടെത്താം' : 'Emergency Mahall Blood Donor Directory'}</p>
+        <h2>🩸 Blood Bank Directory</h2>
+        <p>${currentLang === 'ml' ? 'അടിയന്തര ഘട്ടങ്ങളിൽ രക്തദാതാക്കളെ കണ്ടെത്താം' : 'Emergency Mahall Blood Donor Registry & WhatsApp Connect'}</p>
       </div>
       <div class="action-bar">
-        <a href="/api/export/blood" class="btn btn-secondary">📥 CSV Export</a>
+        <a href="/api/export/blood" class="btn btn-secondary">📥 Export CSV</a>
       </div>
     </div>
 
@@ -1483,13 +1488,13 @@ async function renderWelfare(container) {
   container.innerHTML = `
     <div class="view-header">
       <div class="view-title">
-        <h2>🤝 ${isMl ? 'സകാത്ത് & സാന്ത്വനം (Zakat & Welfare)' : 'Charity'}</h2>
-        <p>${isMl ? 'വിധവകൾ, അനാഥർ, ചികിത്സാസഹായം, വിദ്യാഭ്യാസ സഹായം' : 'Charity funds, Zakat distribution, widow support, and medical aid'}</p>
+        <h2>🤝 Charity & Zakat Welfare</h2>
+        <p>${isMl ? 'വിധവകൾ, അനാഥർ, ചികിത്സാസഹായം, വിദ്യാഭ്യാസ സഹായം' : 'Charity Funds, Zakat Distribution, Widow Support, and Medical Aid'}</p>
       </div>
       ${isSecretary ? `
-        <button class="btn btn-primary" onclick="openAddWelfareModal()">+ പുതിയ സഹായം ചേർക്കുക</button>
+        <button class="btn btn-primary" onclick="openAddWelfareModal()">+ Record Welfare Aid</button>
       ` : `
-        <button class="btn btn-primary" onclick="openApplyAidModal()">📝 ${isMl ? 'സഹായത്തിന് അപേക്ഷിക്കുക' : 'Apply for Assistance'}</button>
+        <button class="btn btn-primary" onclick="openApplyAidModal()">📝 Apply for Assistance</button>
       `}
     </div>
 
@@ -3454,14 +3459,17 @@ if ('serviceWorker' in navigator) {
 }
 
 // INITIALIZE APP
-window.addEventListener('DOMContentLoaded', async () => {
+window.addEventListener('DOMContentLoaded', () => {
   applyTheme(currentTheme);
+  updateAuthPillDisplay();
+  renderCurrentView();
+
+  // Background session verification without blocking initial paint
   const existingToken = localStorage.getItem('mahall_token');
   if (!existingToken) {
     const role = (currentUser && currentUser.role === 'user') ? 'user' : 'admin';
-    await quickLoginRole(role);
-  } else {
-    updateAuthPillDisplay();
+    quickLoginRole(role).then(() => {
+      updateAuthPillDisplay();
+    }).catch(() => {});
   }
-  await renderCurrentView();
 });

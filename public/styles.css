@@ -774,23 +774,34 @@ tr:hover td { background: #F8FAFC; }
 }
 
 /* ==========================================================================
-   9. MOBILE BOTTOM NAVIGATION BAR
+   9. MOBILE BOTTOM NAVIGATION BAR & MODERN MOBILE UX
    ========================================================================== */
 .mobile-bottom-nav {
   display: none;
 }
 
-@media (max-width: 768px) {
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
   body {
-    padding-bottom: 65px;
+    padding-bottom: 84px !important;
   }
 
   .navbar {
-    padding: 0.75rem 1rem;
+    padding: 0.6rem 1rem;
+    height: 56px;
   }
   
   .brand-text h1 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+    margin: 0;
   }
 
   .brand-subtitle, .hijri-badge {
@@ -802,7 +813,8 @@ tr:hover td { background: #F8FAFC; }
   }
 
   .main-content {
-    padding: 1rem 0.85rem;
+    padding: 1rem 0.85rem 90px 0.85rem;
+    min-height: calc(100vh - 140px);
   }
 
   .metrics-grid {
@@ -812,19 +824,22 @@ tr:hover td { background: #F8FAFC; }
 
   .quick-action-strip {
     padding: 1rem;
+    border-radius: 14px;
   }
 
   .quick-action-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.65rem;
   }
 
   .quick-action-buttons .btn {
-    padding: 0.65rem 0.5rem;
-    font-size: 0.78rem;
+    padding: 0.75rem 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
     text-align: center;
     justify-content: center;
+    border-radius: 10px;
   }
 
   .mobile-bottom-nav {
@@ -833,32 +848,36 @@ tr:hover td { background: #F8FAFC; }
     bottom: 0;
     left: 0;
     right: 0;
-    height: 60px;
-    background: #FFFFFF;
-    border-top: 1px solid var(--border-hairline);
-    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-    z-index: 999;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    z-index: 99999;
     justify-content: space-around;
     align-items: center;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
   }
 
   .mobile-tab-btn {
     flex: 1;
-    height: 100%;
+    height: calc(100% - 10px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     background: transparent;
     border: none;
-    color: var(--ink-muted);
+    color: #64748b;
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
     cursor: pointer;
     gap: 2px;
-    transition: all var(--transition-fast);
+    margin: 0 4px;
+    border-radius: 10px;
+    transition: all 0.15s ease-in-out;
   }
 
   .mobile-tab-btn .tab-icon {
@@ -867,6 +886,13 @@ tr:hover td { background: #F8FAFC; }
   }
 
   .mobile-tab-btn.active {
-    color: var(--emerald-800);
+    color: #065f46;
+    background: #ecfdf5;
+    font-weight: 800;
+  }
+
+  .user-profile-badge {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
   }
 }
