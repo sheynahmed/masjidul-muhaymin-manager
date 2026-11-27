@@ -566,7 +566,7 @@ const server = http.createServer(async (req, res) => {
         totalAnnouncements: (db.announcements || []).length,
         thisMonthIncome: 0,
         thisMonthExpense: 0,
-        inHandBalance: Number(db.settings?.inHandBalance || 412800),
+        inHandBalance: (db.settings?.inHandBalance !== undefined) ? Number(db.settings.inHandBalance) : 0,
         pendingMonthlyDues: 0
       };
 
@@ -585,7 +585,7 @@ const server = http.createServer(async (req, res) => {
           if (tx.type === 'voucher') totalExpense += Number(tx.amount || 0);
         });
 
-        const inHandBalance = (db.settings.inHandBalance || 412800) + totalIncome - totalExpense;
+        const inHandBalance = ((db.settings?.inHandBalance !== undefined) ? Number(db.settings.inHandBalance) : 0) + totalIncome - totalExpense;
 
         return sendJson({
           ...baseOverview,
