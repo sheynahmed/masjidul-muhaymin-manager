@@ -23,8 +23,8 @@ window.addEventListener('message', (event) => {
 let currentUser = JSON.parse(localStorage.getItem('mahall_user') || 'null') || {
   username: 'admin',
   role: 'admin',
-  name: 'General Secretary',
-  title: 'സെക്രട്ടറി (അഡ്മിൻ)'
+  name: 'Shaheen Ahmed V',
+  title: 'Shaheen Ahmed V (Dev & Admin)'
 };
 
 function isAdmin() {
@@ -47,9 +47,9 @@ function updateAuthPillDisplay() {
 
   if (isAdmin()) {
     if (roleIcon) roleIcon.textContent = '👑';
-    if (roleName) roleName.textContent = currentLang === 'ml' ? 'സെക്രട്ടറി (അഡ്മിൻ)' : 'Secretary (Admin)';
+    if (roleName) roleName.textContent = currentUser.name || (currentLang === 'ml' ? 'ഷഹീൻ അഹമ്മദ് (ഡെവ് & അഡ്മിൻ)' : 'Shaheen Ahmed V (Dev & Admin)');
     if (roleTag) {
-      roleTag.textContent = 'Admin';
+      roleTag.textContent = 'Developer';
       roleTag.style.background = 'var(--gold-500)';
       roleTag.style.color = '#064e3b';
     }

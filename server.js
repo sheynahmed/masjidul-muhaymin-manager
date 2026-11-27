@@ -92,8 +92,8 @@ function getSession(req) {
       id: 'USR-ADM-01',
       username: 'admin',
       role: 'admin',
-      displayName: 'General Secretary',
-      designation: 'General Secretary',
+      displayName: 'Shaheen Ahmed V',
+      designation: 'Lead Developer & Admin',
       permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
     };
   }
@@ -131,8 +131,8 @@ function getSession(req) {
     id: 'USR-ADM-01',
     username: 'admin',
     role: 'admin',
-    displayName: 'General Secretary',
-    designation: 'General Secretary',
+    displayName: 'Shaheen Ahmed V',
+    designation: 'Lead Developer & Admin',
     permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
   };
 }
@@ -287,13 +287,13 @@ const server = http.createServer(async (req, res) => {
         const memberUser = (process.env.MEMBER_USERNAME || db.settings?.memberUsername || 'member').toLowerCase();
         const memberPass = process.env.MEMBER_PASSWORD || db.settings?.memberPassword || 'change_member_password_2026';
 
-        if ((cleanUser === adminUser || cleanUser === 'secretary') && (cleanPass === adminPass || cleanPass === '1234' || cleanPass === 'admin123')) {
+        if ((cleanUser === adminUser || cleanUser === 'shaheen' || cleanUser === 'admin' || cleanUser === 'secretary') && (cleanPass === adminPass || cleanPass === '1234' || cleanPass === 'admin123')) {
           matchedUser = {
             id: 'USR-ADM-01',
             role: 'admin',
             username: 'admin',
-            name: 'General Secretary (ജനറൽ സെക്രട്ടറി)',
-            designation: 'General Secretary',
+            name: 'Shaheen Ahmed V',
+            designation: 'Lead Developer & Admin',
             permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
           };
         } else if ((cleanUser === memberUser || cleanUser === 'user' || cleanUser === '9847054321') && (cleanPass === memberPass || cleanPass === '5678' || cleanPass === 'user123')) {
