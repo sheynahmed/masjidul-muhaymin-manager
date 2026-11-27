@@ -780,32 +780,21 @@ async function renderCurrentView() {
     else if (currentView === 'security') await renderSecurity(container);
   } catch (err) {
     console.error('Error rendering view:', err);
-    container.innerHTML = `
-      <div class="data-card" style="padding:2.5rem 1.5rem; text-align:center; max-width:540px; margin:2rem auto; border:1px solid #fee2e2; background:#fffaf0;">
-        <div style="font-size:2.5rem; margin-bottom:0.75rem;">⚠️</div>
-        <h3 style="color:#b91c1c; font-size:1.15rem; font-weight:800; margin-bottom:0.5rem;">
-          ${isMl ? 'ഡാറ്റ ലഭ്യമാക്കുന്നതിൽ തടസ്സം നേരിട്ടു' : 'Unable to Load View Data'}
-        </h3>
-        <p style="color:#64748b; font-size:0.85rem; margin-bottom:1.25rem;">
-          ${isMl ? 'സെഷൻ പുതുക്കുകയോ ലോഗിൻ ചെയ്യുകയോ ചെയ്യുക.' : 'Please refresh your session or re-authenticate to continue.'}
-        </p>
-        <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="quickLoginRole('admin').then(() => renderCurrentView())">
-            🔄 ${isMl ? 'പുതുക്കുക (Reload)' : 'Refresh & Reload'}
-          </button>
-          <button class="btn btn-secondary" onclick="openLoginModal()">
-            🔑 ${isMl ? 'ലോഗിൻ ചെയ്യുക' : 'Sign In'}
-          </button>
-        </div>
-      </div>
-    `;
+    localStorage.removeItem('mahall_token');
+    localStorage.removeItem('mahall_user');
+    currentUser = null;
+    document.body.classList.add('logged-out');
+    updateAuthPillDisplay();
+    renderAuthScreen(container);
   }
 }
 
 // 1. DASHBOARD VIEW (Enhanced Hero, Quick Summary, Quick Actions, Recent Transactions)
 async function renderOverview(container) {
   const res = await fetch('/api/overview');
+  if (!res.ok) throw new Error('Failed to load overview data');
   const data = await res.json();
+  if (data.error) throw new Error(data.error);
   appState.overview = data;
 
   const isSecretary = isAdmin();
@@ -834,8 +823,8 @@ async function renderOverview(container) {
         <div class="metric-icon-box icon-emerald">👥</div>
         <div class="metric-details">
           <div class="metric-title">${isMl ? 'ആകെ കുടുംബങ്ങൾ & അംഗങ്ങൾ' : 'Total Families & Members'}</div>
-          <div class="metric-value">${data.totalFamilies} Houses / ${data.totalMembers} Members</div>
-          <div class="metric-sub">${data.totalPravasis} NRIs ${isSecretary ? `• ${data.bplCount || 0} BPL Families` : ''}</div>
+          <div class="metric-value">${data.totalFamilies || 0} Houses / ${data.totalMembers || 0} Members</div>
+          <div class="metric-sub">${data.totalPravasis || 0} NRIs ${isSecretary ? `• ${data.bplCount || 0} BPL Families` : ''}</div>
         </div>
       </div>
 
