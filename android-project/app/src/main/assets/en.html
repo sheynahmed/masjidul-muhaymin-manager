@@ -33,10 +33,10 @@
         <span id="hijriDateDisplay">Jumada II 9, 1448 AH</span>
       </div>
 
-      <!-- User Profile Indicator -->
-      <div class="user-profile-badge" id="userProfileBadge">
+      <!-- User Profile Indicator & Login Trigger -->
+      <div class="user-profile-badge" id="userProfileBadge" onclick="openLoginModal()" style="cursor:pointer;" title="Click to Login / Switch User">
         <span class="role-icon" id="roleIcon">👑</span>
-        <span class="role-name" id="roleName">Secretary (Admin)</span>
+        <span class="role-name" id="roleName">Shaheen Ahmed V</span>
       </div>
 
       <!-- Theme Showroom Link -->
@@ -107,6 +107,10 @@
       </button>
 
       <div class="sidebar-heading">SYSTEM & SETTINGS</div>
+      <button class="nav-item" onclick="switchView('security')" data-view="security">
+        <span class="icon">🔐</span>
+        <span class="nav-label">Security & Passwords</span>
+      </button>
       <button class="nav-item" onclick="switchView('settings')" data-view="settings">
         <span class="icon">⚙️</span>
         <span class="nav-label">Jamaat Settings</span>
