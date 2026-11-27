@@ -167,10 +167,16 @@ function logout() {
 
 // Dedicated Auth Screen States
 let authScreenTab = 'login'; // 'login' or 'register'
+let authLoginType = 'admin'; // 'admin' (1 preset code) or 'member' (user/pass)
 let authRegisterType = 'member'; // 'member' or 'admin'
 
 function setAuthTab(tab) {
   authScreenTab = tab;
+  renderAuthScreen();
+}
+
+function setAuthLoginType(type) {
+  authLoginType = type;
   renderAuthScreen();
 }
 
@@ -180,10 +186,15 @@ function setRegisterType(type) {
 }
 
 function quickFillLogin(username, password) {
-  const u = document.getElementById('login_username');
-  const p = document.getElementById('login_password');
-  if (u) u.value = username;
-  if (p) p.value = password;
+  if (authLoginType === 'admin') {
+    const adminCodeInput = document.getElementById('login_admin_code');
+    if (adminCodeInput) adminCodeInput.value = 'MM2026ADMIN';
+  } else {
+    const u = document.getElementById('login_username');
+    const p = document.getElementById('login_password');
+    if (u) u.value = username;
+    if (p) p.value = password;
+  }
   const form = document.getElementById('authLoginForm');
   if (form) form.requestSubmit();
 }
@@ -225,25 +236,55 @@ function renderAuthScreen(container) {
 
 function renderAuthLoginForm() {
   return `
-    <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
-      <div class="auth-form-group">
-        <label>Username / Phone Number</label>
-        <input type="text" id="login_username" placeholder="e.g. admin or 9847054321" required autocomplete="username">
-      </div>
-      <div class="auth-form-group">
-        <label>Password</label>
-        <input type="password" id="login_password" placeholder="Enter your password" required autocomplete="current-password">
-      </div>
-      <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:0.5rem;">
-        Sign In to Portal
+    <!-- Switch between 1-Code Admin Login and Member Login -->
+    <div style="display:flex; background:#f1f5f9; padding:4px; border-radius:10px; margin-bottom:1.25rem;">
+      <button type="button" class="btn" onclick="setAuthLoginType('admin')" style="flex:1; font-size:0.82rem; padding:0.55rem; justify-content:center; border:none; border-radius:8px; font-weight:800; transition:all 0.15s ease; background:${authLoginType === 'admin' ? '#ffffff' : 'transparent'}; color:${authLoginType === 'admin' ? '#065f46' : '#64748b'}; box-shadow:${authLoginType === 'admin' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none'};">
+        👑 Admin (1 Code)
       </button>
-    </form>
+      <button type="button" class="btn" onclick="setAuthLoginType('member')" style="flex:1; font-size:0.82rem; padding:0.55rem; justify-content:center; border:none; border-radius:8px; font-weight:800; transition:all 0.15s ease; background:${authLoginType === 'member' ? '#ffffff' : 'transparent'}; color:${authLoginType === 'member' ? '#0369a1' : '#64748b'}; box-shadow:${authLoginType === 'member' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none'};">
+        👤 Member Login
+      </button>
+    </div>
+
+    ${authLoginType === 'admin' ? `
+      <!-- 1-Code Preset Admin Login -->
+      <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
+        <div class="auth-form-group">
+          <label style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Admin Preset Verification Code</span>
+            <span style="font-size:0.75rem; color:#059669; font-weight:700;">1-Code Login</span>
+          </label>
+          <input type="password" id="login_admin_code" placeholder="Enter preset verification code" required autofocus style="border:2px solid #059669; font-size:1.05rem; letter-spacing:0.04em;">
+          <div style="font-size:0.75rem; color:#64748b; margin-top:5px;">
+            🔒 Only the 1 preset verification code is required to log in as Admin.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:0.75rem;">
+          👑 Login as Admin
+        </button>
+      </form>
+    ` : `
+      <!-- Standard Member Credentials Login -->
+      <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
+        <div class="auth-form-group">
+          <label>Member Username / Phone Number</label>
+          <input type="text" id="login_username" placeholder="Enter your username or phone" required autocomplete="username">
+        </div>
+        <div class="auth-form-group">
+          <label>Password</label>
+          <input type="password" id="login_password" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:0.75rem; background:#0284c7; border-color:#0284c7;">
+          👤 Sign In as Member
+        </button>
+      </form>
+    `}
 
     <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px dashed #e2e8f0; text-align:center;">
       <div style="font-size:0.75rem; color:#64748b; font-weight:700; margin-bottom:0.65rem;">QUICK ACCESS SHORTCUTS</div>
       <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary" onclick="quickFillLogin('admin', 'admin123')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
-          👑 Shaheen (Admin)
+        <button type="button" class="btn btn-secondary" onclick="setAuthLoginType('admin'); quickFillLogin('admin', 'MM2026ADMIN')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
+          👑 Fast Admin Login
         </button>
         <button type="button" class="btn btn-secondary" onclick="setAuthTab('register')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
           ➕ Create New Account
@@ -290,28 +331,25 @@ function renderAuthRegisterForm() {
           <div class="role-choice-card ${authRegisterType === 'admin' ? 'selected' : ''}" onclick="setRegisterType('admin')">
             <div class="role-choice-icon">👑</div>
             <div class="role-choice-title">Admin / Official</div>
-            <div class="role-choice-desc">Needs Verification</div>
+            <div class="role-choice-desc">1 Preset Code</div>
           </div>
         </div>
       </div>
 
       ${authRegisterType === 'admin' ? `
-        <div class="admin-verification-box">
+        <div class="admin-verification-box" style="margin-top:0.75rem; margin-bottom:1rem;">
           <div class="notice-title">
-            <span>🔐</span> Existing Admin Verification Required
+            <span>🔐</span> Preset Admin Verification Code Required
           </div>
           <div class="notice-desc">
-            To prevent unauthorized admin access, a verification key from an existing admin (Shaheen Ahmed V) is required.
+            Only the 1 preset verification code is required to register and verify this account as an Administrator.
           </div>
-          <input type="password" id="reg_admin_code" placeholder="Enter Admin Verification Key..." style="width:100%; padding:0.65rem; border:1px solid #f59e0b; border-radius:8px; font-size:0.88rem; background:#fff;">
-          <div style="font-size:0.72rem; color:#b45309; margin-top:4px;">
-            * If you don't have the key yet, you can still submit: your account will activate as a Member and request Shaheen to verify and promote you to Admin.
-          </div>
+          <input type="password" id="reg_admin_code" placeholder="Enter preset verification code" required style="width:100%; padding:0.75rem; border:1.5px solid #f59e0b; border-radius:8px; font-size:0.95rem; background:#fff;">
         </div>
       ` : ''}
 
       <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:1.25rem;">
-        ${authRegisterType === 'admin' ? 'Verify & Create Admin Account' : 'Create Member Account (Instant)'}
+        ${authRegisterType === 'admin' ? 'Verify Code & Create Admin Account' : 'Create Member Account (Instant)'}
       </button>
     </form>
   `;
@@ -323,20 +361,35 @@ async function handleAuthLogin(event) {
   btn.disabled = true;
   btn.textContent = 'Signing in...';
 
-  const username = document.getElementById('login_username').value.trim();
-  const password = document.getElementById('login_password').value.trim();
+  const adminCodeField = document.getElementById('login_admin_code');
+  let payload = {};
+
+  if (authLoginType === 'admin' && adminCodeField) {
+    const adminCode = adminCodeField.value.trim();
+    if (!adminCode) {
+      alert('Please enter the preset admin verification code');
+      btn.disabled = false;
+      btn.textContent = '👑 Login as Admin';
+      return;
+    }
+    payload = { adminCode };
+  } else {
+    const username = document.getElementById('login_username').value.trim();
+    const password = document.getElementById('login_password').value.trim();
+    payload = { username, password };
+  }
 
   try {
     const res = await nativeFetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify(payload)
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || 'Invalid credentials');
+      alert(data.error || 'Authentication failed. Please verify the code/credentials.');
       btn.disabled = false;
-      btn.textContent = 'Sign In to Portal';
+      btn.textContent = (authLoginType === 'admin') ? '👑 Login as Admin' : '👤 Sign In as Member';
       return;
     }
 
@@ -361,7 +414,7 @@ async function handleAuthLogin(event) {
   } catch (err) {
     alert('Network error: ' + err.message);
     btn.disabled = false;
-    btn.textContent = 'Sign In to Portal';
+    btn.textContent = (authLoginType === 'admin') ? '👑 Login as Admin' : 'Sign In to Portal';
   }
 }
 
