@@ -15,6 +15,7 @@
     "inHandBalance": 0,
     "adminUsername": "admin",
     "adminPassword": "admin123",
+    "adminInviteCode": "MM2026ADMIN",
     "memberPassword": "user123"
   },
   "families": [],
@@ -41,6 +42,17 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-002",
+      "timestamp": "2026-11-27 17:25:39",
+      "username": "admin",
+      "displayName": "Shaheen Ahmed V",
+      "role": "admin",
+      "action": "LOGIN",
+      "details": "Lead Developer & System Administrator (ഡെവലപ്പർ & അഡ്മിൻ) (admin) successfully authenticated",
+      "docNumber": "",
+      "ip": "::1"
+    },
     {
       "id": "LOG-001",
       "timestamp": "2026-11-27T16:15:00.000Z",

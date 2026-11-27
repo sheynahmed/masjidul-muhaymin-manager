@@ -347,6 +347,167 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // PUBLIC REGISTRATION API (Member Instant or Admin with Existing Admin Verification)
+    if (pathname === '/api/auth/register' && method === 'POST') {
+      const clientIp = req.socket.remoteAddress || 'unknown';
+      if (!checkRateLimit(clientIp)) {
+        return sendError('Too many attempts. Please wait 1 minute before trying again.', 429);
+      }
+      const payload = await parseJsonBody(req);
+      const { name, username, password, phone, houseNumber, accountType, adminVerificationCode } = payload;
+      if (!name || !username || !password) {
+        return sendError('Name, username, and password are required', 400);
+      }
+      const cleanUser = username.toLowerCase().trim();
+      if (cleanUser.length < 3) {
+        return sendError('Username must be at least 3 characters', 400);
+      }
+      if (password.trim().length < 4) {
+        return sendError('Password must be at least 4 characters', 400);
+      }
+      const db = readDb();
+      if (!db.users) db.users = [];
+
+      if (db.users.some(u => u.username.toLowerCase() === cleanUser)) {
+        return sendError(`Username "${cleanUser}" is already taken. Please choose another username.`, 400);
+      }
+
+      const wantsAdmin = accountType === 'admin';
+      const validAdminCode = db.settings?.adminInviteCode || 'MM2026ADMIN';
+      let assignedRole = 'user';
+      let adminVerified = false;
+      let status = 'active';
+
+      if (wantsAdmin) {
+        if (adminVerificationCode && adminVerificationCode.trim() === validAdminCode) {
+          assignedRole = 'admin';
+          adminVerified = true;
+        } else if (adminVerificationCode && adminVerificationCode.trim().length > 0) {
+          return sendError('Invalid Admin Verification Key. Please obtain the authorization code from an existing Admin (Shaheen Ahmed V), or register as a Member and request admin verification.', 403);
+        } else {
+          // Submitted admin request without verification code -> requires existing admin approval
+          assignedRole = 'user';
+          adminVerified = false;
+          status = 'pending_admin_approval';
+        }
+      }
+
+      const newId = `USR-${assignedRole === 'admin' ? 'ADM' : 'MEM'}-${String(db.users.length + 1).padStart(2, '0')}`;
+      const newUser = {
+        id: newId,
+        username: cleanUser,
+        password: password.trim(),
+        name: name.trim(),
+        role: assignedRole,
+        designation: assignedRole === 'admin' ? 'Mahall Committee Admin' : 'Mahall Member',
+        phone: (phone || '').trim(),
+        houseNumber: (houseNumber || '').trim(),
+        status: status,
+        adminRequested: wantsAdmin && !adminVerified,
+        createdAt: new Date().toISOString().split('T')[0]
+      };
+
+      db.users.push(newUser);
+
+      logActivity(db, {
+        username: cleanUser,
+        displayName: newUser.name,
+        role: newUser.role,
+        action: 'REGISTER',
+        details: `New account registered: ${newUser.username} (${newUser.name}) as ${newUser.role}${newUser.adminRequested ? ' [Admin Approval Pending]' : ''}`,
+        docNumber: newId,
+        ip: clientIp
+      });
+      writeDb(db);
+
+      const userObj = {
+        id: newUser.id,
+        role: newUser.role,
+        username: newUser.username,
+        displayName: newUser.name,
+        designation: newUser.designation,
+        phone: newUser.phone,
+        houseNumber: newUser.houseNumber,
+        status: newUser.status,
+        adminRequested: newUser.adminRequested,
+        permissions: newUser.role === 'admin'
+          ? ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
+          : ['read', 'request_noc', 'view_dues', 'view_blood_bank']
+      };
+
+      const token = generateToken(userObj);
+
+      return sendJson({
+        success: true,
+        message: newUser.adminRequested
+          ? 'Account created as Member. Admin privileges are pending verification from existing Admin (Shaheen Ahmed V).'
+          : (assignedRole === 'admin'
+              ? 'Admin account verified and created successfully! Welcome to the Committee Dashboard.'
+              : 'Member account created successfully! Welcome to Masjidul Muhaymin Mahall Portal.'),
+        token,
+        ...userObj
+      });
+    }
+
+    // APPROVE ADMIN PRIVILEGES (Existing Admin Only)
+    if (pathname.match(/^\/api\/users\/([^/]+)\/approve-admin$/) && method === 'POST') {
+      if (!currentSession || currentSession.role !== 'admin') {
+        return sendError('Unauthorized: Only existing administrators can verify and approve admin access', 403);
+      }
+      const userId = pathname.split('/')[3];
+      const db = readDb();
+      const user = (db.users || []).find(u => u.id === userId);
+      if (!user) return sendError('User not found', 404);
+
+      user.role = 'admin';
+      user.adminRequested = false;
+      user.status = 'active';
+      user.designation = user.designation && user.designation !== 'Mahall Member' ? user.designation : 'Mahall Administrator';
+
+      logActivity(db, {
+        username: currentSession.username,
+        displayName: currentSession.displayName,
+        role: currentSession.role,
+        action: 'VERIFY_ADMIN',
+        details: `Approved and verified admin privileges for ${user.username} (${user.name})`,
+        docNumber: userId,
+        ip: req.socket.remoteAddress || ''
+      });
+      writeDb(db);
+      return sendJson({ success: true, message: `Admin access verified and granted to ${user.name}` });
+    }
+
+    // TOGGLE USER ROLE (Admin or Member - Existing Admin Only)
+    if (pathname.match(/^\/api\/users\/([^/]+)\/toggle-role$/) && method === 'POST') {
+      if (!currentSession || currentSession.role !== 'admin') {
+        return sendError('Unauthorized: Admin access required', 403);
+      }
+      const userId = pathname.split('/')[3];
+      const db = readDb();
+      const user = (db.users || []).find(u => u.id === userId);
+      if (!user) return sendError('User not found', 404);
+
+      if (user.username === 'admin') {
+        return sendError('Cannot demote primary system administrator', 400);
+      }
+
+      user.role = (user.role === 'admin') ? 'user' : 'admin';
+      user.adminRequested = false;
+      user.designation = (user.role === 'admin') ? 'Mahall Administrator' : 'Mahall Member';
+
+      logActivity(db, {
+        username: currentSession.username,
+        displayName: currentSession.displayName,
+        role: currentSession.role,
+        action: 'UPDATE_ROLE',
+        details: `Changed role of ${user.username} (${user.name}) to ${user.role}`,
+        docNumber: userId,
+        ip: req.socket.remoteAddress || ''
+      });
+      writeDb(db);
+      return sendJson({ success: true, message: `Updated role of ${user.name} to ${user.role}` });
+    }
+
     // USER MANAGEMENT APIS (Multi-User Accounts)
     if (pathname === '/api/users' && method === 'GET') {
       if (!currentSession || currentSession.role !== 'admin') {
@@ -363,6 +524,7 @@ const server = http.createServer(async (req, res) => {
         houseNumber: u.houseNumber || '',
         phone: u.phone || '',
         status: u.status || 'active',
+        adminRequested: !!u.adminRequested,
         createdAt: u.createdAt || '2026-01-01'
       }));
       return sendJson(safeUsers);

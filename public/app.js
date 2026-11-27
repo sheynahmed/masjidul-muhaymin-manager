@@ -20,15 +20,14 @@ window.addEventListener('message', (event) => {
 });
 
 // Role and Authentication Management
-let currentUser = JSON.parse(localStorage.getItem('mahall_user') || 'null') || {
-  username: 'admin',
-  role: 'admin',
-  name: 'Shaheen Ahmed V',
-  title: 'Shaheen Ahmed V (Dev & Admin)'
-};
+let currentUser = JSON.parse(localStorage.getItem('mahall_user') || 'null');
+
+function isAuthenticated() {
+  return !!(localStorage.getItem('mahall_token') && currentUser);
+}
 
 function isAdmin() {
-  return currentUser && currentUser.role === 'admin';
+  return isAuthenticated() && currentUser && currentUser.role === 'admin';
 }
 
 function updateAuthPillDisplay() {
@@ -37,12 +36,28 @@ function updateAuthPillDisplay() {
   const roleName = document.getElementById('roleName');
   const roleTag = document.getElementById('roleTag');
 
+  if (!isAuthenticated()) {
+    if (pill) {
+      pill.classList.add('member');
+      pill.onclick = () => { renderAuthScreen(); };
+    }
+    if (roleIcon) roleIcon.textContent = '🔑';
+    if (roleName) roleName.textContent = 'Sign In';
+    if (roleTag) {
+      roleTag.textContent = 'Guest';
+      roleTag.style.background = '#94a3b8';
+      roleTag.style.color = '#0f172a';
+    }
+    return;
+  }
+
   if (pill) {
     if (isAdmin()) {
       pill.classList.remove('member');
     } else {
       pill.classList.add('member');
     }
+    pill.onclick = () => { openLoginModal(); };
   }
 
   if (isAdmin()) {
@@ -55,7 +70,7 @@ function updateAuthPillDisplay() {
     }
   } else {
     if (roleIcon) roleIcon.textContent = '👤';
-    if (roleName) roleName.textContent = currentUser.name || 'Member';
+    if (roleName) roleName.textContent = currentUser.name ? currentUser.name.split(' ')[0] : 'Member';
     if (roleTag) {
       roleTag.textContent = 'Member';
       roleTag.style.background = '#38bdf8';
@@ -64,104 +79,253 @@ function updateAuthPillDisplay() {
   }
 }
 
+// BULLETPROOF MODAL CONTROLLER (Prevents blur from staying stuck)
 function closeModal() {
   const modal = document.getElementById('modalContainer');
   if (modal) {
-    modal.style.display = 'none';
     modal.innerHTML = '';
+    modal.className = '';
+    modal.style.display = 'none';
   }
 }
 
-function openLoginModal() {
-  const isMl = currentLang === 'ml';
-  const modal = document.getElementById('modalContainer');
-  if (!modal) return;
-  modal.style.display = 'flex';
-  modal.className = 'modal-backdrop';
-  modal.innerHTML = `
-    <div class="modal-content" style="max-width:480px; margin:auto;">
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+function showModal(title, bodyHtml, footerHtml = '') {
+  const container = document.getElementById('modalContainer');
+  if (!container) return;
+  container.className = 'modal-backdrop';
+  container.style.display = 'flex';
+  container.onclick = function(e) {
+    if (e.target === container) closeModal();
+  };
+  container.innerHTML = `
+    <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <h3 style="font-size:1.2rem; display:flex; align-items:center; gap:0.5rem; margin:0;">
-          <span>🔐</span> ${isMl ? 'ലോഗിൻ മാറ്റുക (Switch User)' : 'Switch User / Login'}
-        </h3>
+        <h3>${title}</h3>
         <button class="btn-close" onclick="closeModal()">×</button>
       </div>
+      <div class="modal-body">${bodyHtml}</div>
+      ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
+    </div>
+  `;
+}
 
-      <div class="modal-body" style="padding:1.5rem;">
-        <p style="font-size:0.88rem; color:#64748b; margin-bottom:1rem;">
-          ${isMl ? 'താഴെ പറയുന്ന രണ്ട് അക്കൗണ്ടുകളിൽ ആവശ്യമുള്ളത് തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ യൂസർനെയിമും പാസ്‌വേഡും നൽകി ലോഗിൻ ചെയ്യുക:' : 'Select an account below to switch instantly or enter custom credentials:'}
-        </p>
-
-        <!-- Two Quick-Login Cards -->
-        <div style="display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1.5rem;">
-          <div style="border:2px solid ${isAdmin() ? '#065f46' : '#e2e8f0'}; background:${isAdmin() ? '#f0fdf4' : '#fff'}; border-radius:12px; padding:1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="quickLoginRole('admin')">
-            <div>
-              <div style="font-weight:800; font-size:1rem; color:#065f46; display:flex; align-items:center; gap:0.4rem;">
-                <span>👑</span> ${isMl ? '1. അഡ്മിൻ ലോഗിൻ (സെക്രട്ടറി)' : '1. Admin Login (Secretary)'}
-              </div>
-              <div style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-                ${isMl ? 'ഡാറ്റ കൂട്ടിച്ചേർക്കൽ, എഡിറ്റ്, രസീത്/വൗച്ചർ പ്രിന്റ്, NOC' : 'Full access to edit data, add receipts/vouchers, approve NOCs'}
-              </div>
-            </div>
-            <button class="btn btn-primary" style="font-size:0.78rem; padding:0.4rem 0.75rem;">
-              ${isAdmin() ? (isMl ? '✓ സജീവം' : '✓ Active') : (isMl ? 'ലോഗിൻ' : 'Login')}
-            </button>
-          </div>
-
-          <div style="border:2px solid ${!isAdmin() ? '#0284c7' : '#e2e8f0'}; background:${!isAdmin() ? '#f0f9ff' : '#fff'}; border-radius:12px; padding:1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="quickLoginRole('user')">
-            <div>
-              <div style="font-weight:800; font-size:1rem; color:#0369a1; display:flex; align-items:center; gap:0.4rem;">
-                <span>👤</span> ${isMl ? '2. മഹല്ല് അംഗം ലോഗിൻ (Member)' : '2. Member Login (Resident)'}
-              </div>
-              <div style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-                ${isMl ? 'കുടുംബ വിവരങ്ങൾ കാണുക, കുടിശ്ശിക പരിശോധിക്കൽ, രക്തബാങ്ക്' : 'View family details, verify dues, request NOC, blood bank'}
-              </div>
-            </div>
-            <button class="btn btn-secondary" style="font-size:0.78rem; padding:0.4rem 0.75rem;">
-              ${!isAdmin() ? (isMl ? '✓ സജീവം' : '✓ Active') : (isMl ? 'ലോഗിൻ' : 'Login')}
-            </button>
-          </div>
+function openLoginModal() {
+  if (!isAuthenticated()) {
+    renderCurrentView();
+    return;
+  }
+  showModal(
+    '👤 ' + (currentUser ? currentUser.name : 'Account Profile'),
+    `
+      <div style="text-align:center; padding:1rem 0;">
+        <div style="width:68px; height:68px; border-radius:50%; background:${isAdmin() ? '#f0fdf4' : '#f0f9ff'}; border:2.5px solid ${isAdmin() ? '#059669' : '#0284c7'}; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; margin-bottom:0.75rem;">
+          ${isAdmin() ? '👑' : '👤'}
         </div>
-
-        <!-- Custom Credential Login Box -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1rem; margin-bottom:1rem;">
-          <div style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.4rem;">
-            ${isMl ? '🔑 കസ്റ്റം ഐഡിയും പാസ്‌വേഡും നൽകി ലോഗിൻ ചെയ്യുക' : '🔑 Login with Any User ID & Password'}
-          </div>
-          <div style="font-size:0.75rem; color:#64748b; margin-bottom:0.75rem;">
-            ${isMl ? 'ഉദാ: admin, president, treasurer, usman.haji, zubair മുതലായവ' : 'e.g. admin, president, treasurer, usman.haji, zubair, etc.'}
-          </div>
-          <div style="display:flex; flex-direction:column; gap:0.5rem;">
-            <input type="text" id="custom_login_user" placeholder="${isMl ? 'യൂസർനെയിം / ലോഗിൻ ഐഡി' : 'Username / Login ID'}" style="padding:0.5rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem;">
-            <input type="password" id="custom_login_pass" placeholder="${isMl ? 'പാസ്‌വേഡ്' : 'Password'}" style="padding:0.5rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem;">
-            <button class="btn btn-primary" onclick="submitCustomLogin()" style="margin-top:0.35rem; width:100%; justify-content:center;">
-              ${isMl ? 'പ്രവേശിക്കുക' : 'Sign In'}
-            </button>
-          </div>
+        <div style="font-weight:800; font-size:1.15rem; color:#0f172a;">${currentUser.name || currentUser.displayName}</div>
+        <div style="font-size:0.85rem; color:#065f46; font-weight:700; margin-top:2px;">
+          ${currentUser.designation || (isAdmin() ? 'Administrator' : 'Mahall Member')}
         </div>
+        <div style="display:inline-block; margin-top:0.4rem; font-family:monospace; font-size:0.8rem; background:#f1f5f9; padding:3px 10px; border-radius:6px; color:#475569;">
+          @${currentUser.username} ${currentUser.houseNumber ? `• House #${currentUser.houseNumber}` : ''}
+        </div>
+        ${currentUser.adminRequested ? `
+          <div style="margin-top:0.65rem; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.75rem; padding:4px 8px; border-radius:6px; font-weight:700;">
+            ⏳ Admin Verification Pending (Approved by Shaheen Ahmed V)
+          </div>
+        ` : ''}
+      </div>
 
-        <button class="btn btn-secondary" onclick="closeModal(); switchView('security');" style="width:100%; justify-content:center; margin-bottom:1rem; font-size:0.85rem; border-color:#cbd5e1;">
-          🔐 ${isMl ? 'സുരക്ഷ & പാസ്‌വേഡ് പേജ് തുറക്കുക (Security & Passwords)' : 'Open Security & Passwords Page'}
+      <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:1.25rem;">
+        <button class="btn btn-secondary" onclick="closeModal(); promptChangeMyPassword();" style="justify-content:center; padding:0.65rem;">
+          🔑 Change Password
         </button>
+        ${isAdmin() ? `
+          <button class="btn btn-secondary" onclick="closeModal(); switchView('security');" style="justify-content:center; padding:0.65rem;">
+            🔐 Security & Admin Verification Console
+          </button>
+        ` : ''}
+        <button class="btn btn-danger" onclick="closeModal(); logout();" style="justify-content:center; padding:0.65rem; background:#fee2e2; color:#991b1b; border-color:#fca5a5;">
+          🚪 Logout (Sign Out)
+        </button>
+      </div>
+    `
+  );
+}
 
-        <div style="font-size:0.8rem; color:#64748b; text-align:center;">
-          ${isMl ? '🔒 എൻഡ്-ടു-എൻഡ് സെഷൻ ടോക്കൺ സുരക്ഷ പ്രാബല്യത്തിലാണ്.' : '🔒 Zero-Trust cryptographic session token authentication active.'}
+function logout() {
+  localStorage.removeItem('mahall_token');
+  localStorage.removeItem('mahall_user');
+  currentUser = null;
+  document.body.classList.add('logged-out');
+  updateAuthPillDisplay();
+  renderCurrentView();
+}
+
+// Dedicated Auth Screen States
+let authScreenTab = 'login'; // 'login' or 'register'
+let authRegisterType = 'member'; // 'member' or 'admin'
+
+function setAuthTab(tab) {
+  authScreenTab = tab;
+  renderAuthScreen();
+}
+
+function setRegisterType(type) {
+  authRegisterType = type;
+  renderAuthScreen();
+}
+
+function quickFillLogin(username, password) {
+  const u = document.getElementById('login_username');
+  const p = document.getElementById('login_password');
+  if (u) u.value = username;
+  if (p) p.value = password;
+  const form = document.getElementById('authLoginForm');
+  if (form) form.requestSubmit();
+}
+
+function renderAuthScreen(container) {
+  if (!container) container = document.getElementById('mainContent');
+  if (!container) return;
+  document.body.classList.add('logged-out');
+  updateAuthPillDisplay();
+
+  const isLogin = authScreenTab === 'login';
+
+  container.innerHTML = `
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-header-icon">🕌</div>
+        <h2>Masjidul Muhaymin</h2>
+        <p>Mahall Jamaat Digital Management Portal</p>
+        <div style="display:inline-block; margin-top:0.5rem; background:rgba(255,255,255,0.15); border:1px solid rgba(251,191,36,0.6); color:#fef08a; font-size:0.75rem; font-weight:700; padding:2px 10px; border-radius:12px;">
+          Reg No: JMT-MM-2026/042
         </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn ${isLogin ? 'active' : ''}" onclick="setAuthTab('login')">
+          <span>🔑</span> Sign In
+        </button>
+        <button class="auth-tab-btn ${!isLogin ? 'active' : ''}" onclick="setAuthTab('register')">
+          <span>📝</span> Create Account
+        </button>
+      </div>
+
+      <div class="auth-body">
+        ${isLogin ? renderAuthLoginForm() : renderAuthRegisterForm()}
       </div>
     </div>
   `;
 }
 
-async function submitCustomLogin() {
-  const userField = document.getElementById('custom_login_user');
-  const passField = document.getElementById('custom_login_pass');
-  if (!userField || !passField) return;
-  const username = userField.value.trim();
-  const password = passField.value.trim();
-  if (!username || !password) {
-    alert(currentLang === 'ml' ? 'യൂസർനെയിമും പാസ്‌വേഡും നൽകുക' : 'Please enter username and password');
-    return;
-  }
+function renderAuthLoginForm() {
+  return `
+    <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
+      <div class="auth-form-group">
+        <label>Username / Phone Number</label>
+        <input type="text" id="login_username" placeholder="e.g. admin or 9847054321" required autocomplete="username">
+      </div>
+      <div class="auth-form-group">
+        <label>Password</label>
+        <input type="password" id="login_password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:0.5rem;">
+        Sign In to Portal
+      </button>
+    </form>
+
+    <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px dashed #e2e8f0; text-align:center;">
+      <div style="font-size:0.75rem; color:#64748b; font-weight:700; margin-bottom:0.65rem;">QUICK ACCESS SHORTCUTS</div>
+      <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" onclick="quickFillLogin('admin', 'admin123')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
+          👑 Shaheen (Admin)
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="setAuthTab('register')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
+          ➕ Create New Account
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAuthRegisterForm() {
+  return `
+    <form id="authRegisterForm" onsubmit="handleAuthRegister(event)">
+      <div class="auth-form-group">
+        <label>Full Name *</label>
+        <input type="text" id="reg_name" placeholder="e.g. Mohammed Farooq" required>
+      </div>
+      <div class="auth-form-group">
+        <label>Mobile Number / WhatsApp *</label>
+        <input type="tel" id="reg_phone" placeholder="e.g. +91 98470 12345" required>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+        <div class="auth-form-group">
+          <label>Username *</label>
+          <input type="text" id="reg_username" placeholder="e.g. farooq99" required autocomplete="username">
+        </div>
+        <div class="auth-form-group">
+          <label>Password *</label>
+          <input type="password" id="reg_password" placeholder="Min 4 chars" required autocomplete="new-password">
+        </div>
+      </div>
+      <div class="auth-form-group">
+        <label>House Number / Family (Optional)</label>
+        <input type="text" id="reg_house" placeholder="e.g. House #112 or Villa Name">
+      </div>
+
+      <div class="auth-form-group">
+        <label>Account Role *</label>
+        <div class="role-choice-grid">
+          <div class="role-choice-card ${authRegisterType === 'member' ? 'selected' : ''}" onclick="setRegisterType('member')">
+            <div class="role-choice-icon">👤</div>
+            <div class="role-choice-title">Mahall Member</div>
+            <div class="role-choice-desc">Instant Access</div>
+          </div>
+          <div class="role-choice-card ${authRegisterType === 'admin' ? 'selected' : ''}" onclick="setRegisterType('admin')">
+            <div class="role-choice-icon">👑</div>
+            <div class="role-choice-title">Admin / Official</div>
+            <div class="role-choice-desc">Needs Verification</div>
+          </div>
+        </div>
+      </div>
+
+      ${authRegisterType === 'admin' ? `
+        <div class="admin-verification-box">
+          <div class="notice-title">
+            <span>🔐</span> Existing Admin Verification Required
+          </div>
+          <div class="notice-desc">
+            To prevent unauthorized admin access, a verification key from an existing admin (Shaheen Ahmed V) is required.
+          </div>
+          <input type="password" id="reg_admin_code" placeholder="Enter Admin Verification Key..." style="width:100%; padding:0.65rem; border:1px solid #f59e0b; border-radius:8px; font-size:0.88rem; background:#fff;">
+          <div style="font-size:0.72rem; color:#b45309; margin-top:4px;">
+            * If you don't have the key yet, you can still submit: your account will activate as a Member and request Shaheen to verify and promote you to Admin.
+          </div>
+        </div>
+      ` : ''}
+
+      <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; font-weight:800; justify-content:center; border-radius:10px; margin-top:1.25rem;">
+        ${authRegisterType === 'admin' ? 'Verify & Create Admin Account' : 'Create Member Account (Instant)'}
+      </button>
+    </form>
+  `;
+}
+
+async function handleAuthLogin(event) {
+  event.preventDefault();
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+
+  const username = document.getElementById('login_username').value.trim();
+  const password = document.getElementById('login_password').value.trim();
+
   try {
     const res = await nativeFetch('/api/auth/login', {
       method: 'POST',
@@ -169,25 +333,99 @@ async function submitCustomLogin() {
       body: JSON.stringify({ username, password })
     });
     const data = await res.json();
-    if (data.success) {
-      currentUser = {
-        username: data.username,
-        role: data.role,
-        name: data.displayName || (data.role === 'admin' ? 'General Secretary' : 'Mahall Member'),
-        familyId: data.familyId,
-        houseNumber: '112',
-        title: data.role === 'admin' ? (currentLang === 'ml' ? 'സെക്രട്ടറി (അഡ്മിൻ)' : 'Secretary (Admin)') : (currentLang === 'ml' ? 'മഹല്ല് അംഗം' : 'Mahall Member')
-      };
-      if (data.token) localStorage.setItem('mahall_token', data.token);
-      localStorage.setItem('mahall_user', JSON.stringify(currentUser));
-      closeModal();
-      updateAuthPillDisplay();
-      renderCurrentView();
-    } else {
-      alert(data.error || 'Login failed');
+    if (!res.ok) {
+      alert(data.error || 'Invalid credentials');
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Portal';
+      return;
     }
-  } catch (e) {
-    alert('Login error: ' + e.message);
+
+    localStorage.setItem('mahall_token', data.token);
+    currentUser = {
+      id: data.id,
+      role: data.role,
+      username: data.username,
+      name: data.displayName,
+      displayName: data.displayName,
+      designation: data.designation,
+      phone: data.phone,
+      houseNumber: data.houseNumber,
+      status: data.status,
+      permissions: data.permissions
+    };
+    localStorage.setItem('mahall_user', JSON.stringify(currentUser));
+
+    document.body.classList.remove('logged-out');
+    updateAuthPillDisplay();
+    switchView('overview');
+  } catch (err) {
+    alert('Network error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Sign In to Portal';
+  }
+}
+
+async function handleAuthRegister(event) {
+  event.preventDefault();
+  const btn = document.getElementById('regSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Creating account...';
+
+  const name = document.getElementById('reg_name').value.trim();
+  const phone = document.getElementById('reg_phone').value.trim();
+  const username = document.getElementById('reg_username').value.trim();
+  const password = document.getElementById('reg_password').value.trim();
+  const houseNumber = document.getElementById('reg_house') ? document.getElementById('reg_house').value.trim() : '';
+  const adminCodeInput = document.getElementById('reg_admin_code');
+  const adminVerificationCode = adminCodeInput ? adminCodeInput.value.trim() : '';
+
+  try {
+    const res = await nativeFetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        phone,
+        username,
+        password,
+        houseNumber,
+        accountType: authRegisterType,
+        adminVerificationCode
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Registration failed');
+      btn.disabled = false;
+      btn.textContent = (authRegisterType === 'admin') ? 'Verify & Create Admin Account' : 'Create Member Account (Instant)';
+      return;
+    }
+
+    // Success!
+    localStorage.setItem('mahall_token', data.token);
+    currentUser = {
+      id: data.id,
+      role: data.role,
+      username: data.username,
+      name: data.displayName,
+      displayName: data.displayName,
+      designation: data.designation,
+      phone: data.phone,
+      houseNumber: data.houseNumber,
+      status: data.status,
+      adminRequested: data.adminRequested,
+      permissions: data.permissions
+    };
+    localStorage.setItem('mahall_user', JSON.stringify(currentUser));
+
+    document.body.classList.remove('logged-out');
+    updateAuthPillDisplay();
+    alert(data.message || 'Account created successfully!');
+    switchView('overview');
+  } catch (err) {
+    alert('Network error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Create Account';
   }
 }
 
@@ -440,6 +678,14 @@ function switchView(viewName) {
 
 async function renderCurrentView() {
   const container = document.getElementById('mainContent');
+  if (!container) return;
+
+  if (!isAuthenticated()) {
+    document.body.classList.add('logged-out');
+    renderAuthScreen(container);
+    return;
+  }
+  document.body.classList.remove('logged-out');
   container.innerHTML = '<div style="text-align:center; padding:3rem; color:#64748b;">Loading data...</div>';
 
   const isSecretary = isAdmin();
@@ -1836,10 +2082,15 @@ function renderSecurityUsersTab(adminUsers, memberUsers, isMl) {
                 ${u.phone ? `<div>📞 ${u.phone}</div>` : ''}
               </div>
             </div>
-            <div style="margin-top:1rem; pt:0.75rem; border-top:1px solid #f1f5f9; display:flex; gap:0.5rem; justify-content:flex-end;">
-              <button class="btn btn-secondary" onclick="promptChangeUserPassword('${u.username}', '${u.name}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
+            <div style="margin-top:1rem; pt:0.75rem; border-top:1px solid #f1f5f9; display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="promptChangeUserPassword('${u.username}', '${escapeAttr(u.name)}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
                 🔑 ${isMl ? 'പാസ്‌വേഡ് മാറ്റുക' : 'Change Password'}
               </button>
+              ${u.username !== 'admin' ? `
+                <button class="btn btn-secondary" onclick="toggleUserRole('${u.id}', '${escapeAttr(u.name)}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;" title="Demote to Member">
+                  👤 Demote
+                </button>
+              ` : ''}
               ${u.username !== 'admin' && u.username !== currentUser.username ? `
                 <button class="btn btn-danger" onclick="deleteUserAccount('${u.id}', '${u.username}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
                   🗑️
@@ -1882,10 +2133,21 @@ function renderSecurityUsersTab(adminUsers, memberUsers, isMl) {
                 ${u.houseNumber ? `<div>🏠 ${isMl ? 'വീട്ടുനമ്പർ' : 'House'}: <strong>${u.houseNumber}</strong></div>` : ''}
                 ${u.phone ? `<div>📞 ${u.phone}</div>` : ''}
               </div>
+              ${u.adminRequested ? `
+                <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:0.6rem; margin-top:0.65rem; display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-size:0.75rem; color:#92400e; font-weight:800;">⚠️ Admin Request Pending</div>
+                  <button class="btn btn-primary" onclick="approveAdminAccess('${u.id}', '${escapeAttr(u.name)}')" style="font-size:0.72rem; padding:0.3rem 0.65rem;">
+                    ✓ Verify & Approve Admin
+                  </button>
+                </div>
+              ` : ''}
             </div>
-            <div style="margin-top:1rem; pt:0.75rem; border-top:1px solid #f1f5f9; display:flex; gap:0.5rem; justify-content:flex-end;">
-              <button class="btn btn-secondary" onclick="promptChangeUserPassword('${u.username}', '${u.name}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
+            <div style="margin-top:1rem; pt:0.75rem; border-top:1px solid #f1f5f9; display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="promptChangeUserPassword('${u.username}', '${escapeAttr(u.name)}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
                 🔑 ${isMl ? 'പാസ്‌വേഡ് മാറ്റുക' : 'Change Password'}
+              </button>
+              <button class="btn btn-secondary" onclick="toggleUserRole('${u.id}', '${escapeAttr(u.name)}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;" title="Make Administrator">
+                👑 Make Admin
               </button>
               ${u.username !== currentUser.username ? `
                 <button class="btn btn-danger" onclick="deleteUserAccount('${u.id}', '${u.username}')" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
@@ -2226,6 +2488,32 @@ async function deleteUserAccount(userId, username) {
   }
 }
 
+async function approveAdminAccess(userId, userName) {
+  if (!confirm(`Verify and approve ${userName} as an Administrator?`)) return;
+  try {
+    const res = await nativeFetch(`/api/users/${userId}/approve-admin`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    alert(data.message || 'Admin privileges granted');
+    renderSecurity(document.getElementById('mainContent'));
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+async function toggleUserRole(userId, userName) {
+  if (!confirm(`Change role for ${userName}?`)) return;
+  try {
+    const res = await nativeFetch(`/api/users/${userId}/toggle-role`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    alert(data.message || 'User role updated');
+    renderSecurity(document.getElementById('mainContent'));
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
 function escapeAttr(str) {
   return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
@@ -2415,26 +2703,7 @@ async function saveSettings(e) {
   }
 }
 
-// MODAL UTILITIES
-function showModal(title, bodyHtml, footerHtml = '') {
-  const container = document.getElementById('modalContainer');
-  container.innerHTML = `
-    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>${title}</h3>
-          <button class="btn-close" onclick="closeModal()">×</button>
-        </div>
-        <div class="modal-body">${bodyHtml}</div>
-        ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
-      </div>
-    </div>
-  `;
-}
-
-function closeModal() {
-  document.getElementById('modalContainer').innerHTML = '';
-}
+// (Modal utilities defined at top)
 
 // MODALS FOR DATA ENTRY
 function openNewReceiptModal() {
@@ -3463,13 +3732,4 @@ window.addEventListener('DOMContentLoaded', () => {
   applyTheme(currentTheme);
   updateAuthPillDisplay();
   renderCurrentView();
-
-  // Background session verification without blocking initial paint
-  const existingToken = localStorage.getItem('mahall_token');
-  if (!existingToken) {
-    const role = (currentUser && currentUser.role === 'user') ? 'user' : 'admin';
-    quickLoginRole(role).then(() => {
-      updateAuthPillDisplay();
-    }).catch(() => {});
-  }
 });

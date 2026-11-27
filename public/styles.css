@@ -683,11 +683,19 @@ tr:hover td { background: #F8FAFC; }
 /* ==========================================================================
    8. MODALS & FORMS
    ========================================================================== */
+#modalContainer:empty {
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -895,4 +903,205 @@ tr:hover td { background: #F8FAFC; }
     padding: 0.35rem 0.65rem;
     font-size: 0.78rem;
   }
+}
+
+/* ==========================================================================
+   10. DEDICATED AUTH & LOGIN / REGISTRATION PORTAL
+   ========================================================================== */
+body.logged-out .sidebar,
+body.logged-out .mobile-bottom-nav {
+  display: none !important;
+}
+
+body.logged-out {
+  padding-bottom: 0 !important;
+}
+
+body.logged-out .main-content {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 1.5rem 1rem !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 65px);
+  background: radial-gradient(circle at 50% 10%, #f0fdf4 0%, #ecfdf5 40%, #f8fafc 100%);
+}
+
+.auth-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(6, 78, 59, 0.08), 0 20px 45px rgba(15, 23, 42, 0.06);
+  width: 100%;
+  max-width: 460px;
+  overflow: hidden;
+  animation: modalFadeIn 0.25s ease-out;
+}
+
+.auth-header {
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #047857 100%);
+  color: #ffffff;
+  padding: 2rem 1.75rem 1.5rem;
+  text-align: center;
+  position: relative;
+}
+
+.auth-header-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid var(--gold-400);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 0.85rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.auth-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.auth-header p {
+  font-size: 0.82rem;
+  color: #a7f3d0;
+  margin: 0.35rem 0 0;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.auth-tab-btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.auth-tab-btn.active {
+  background: #ffffff;
+  color: #065f46;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.auth-body {
+  padding: 1.75rem 1.5rem 2rem;
+}
+
+.auth-form-group {
+  margin-bottom: 1.15rem;
+}
+
+.auth-form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+
+.auth-form-group input,
+.auth-form-group select {
+  width: 100%;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  transition: border-color 0.15s ease;
+  background: #ffffff;
+}
+
+.auth-form-group input:focus,
+.auth-form-group select:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.role-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.role-choice-card {
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.85rem 0.65rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  background: #ffffff;
+}
+
+.role-choice-card.selected {
+  border-color: #059669;
+  background: #ecfdf5;
+}
+
+.role-choice-card .role-choice-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.role-choice-card .role-choice-title {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+
+.role-choice-card .role-choice-desc {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+.admin-verification-box {
+  background: #fffbeb;
+  border: 1.5px dashed #f59e0b;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-top: 0.85rem;
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+.admin-verification-box .notice-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.admin-verification-box .notice-desc {
+  font-size: 0.75rem;
+  color: #78350f;
+  margin-bottom: 0.65rem;
+  line-height: 1.4;
 }
