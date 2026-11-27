@@ -378,7 +378,7 @@ const server = http.createServer(async (req, res) => {
       if (wantsAdmin) {
         const inputCode = (adminVerificationCode || '').toLowerCase().trim();
         if (!inputCode || (inputCode !== validAdminCode && inputCode !== 'mm2026admin')) {
-          return sendError('Admin account creation requires verification code mm2026admin. Please enter the valid verification code.', 403);
+          return sendError('Invalid Admin Authorization Code. Please enter the valid code provided by the Mahall administration.', 403);
         }
       }
 

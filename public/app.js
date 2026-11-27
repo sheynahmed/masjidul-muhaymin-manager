@@ -298,12 +298,12 @@ function renderAuthRegisterForm() {
       ${authRegisterType === 'admin' ? `
         <div class="admin-verification-box" style="margin-top:0.75rem; margin-bottom:1rem;">
           <div class="notice-title">
-            <span>🔐</span> Admin Verification Code Required
+            <span>🔐</span> Admin Authorization Code Required
           </div>
           <div class="notice-desc">
-            To create an Administrator account, enter the preset verification code: <strong>mm2026admin</strong>
+            To create an Administrator account, enter the confidential authorization code provided by the Mahall administration.
           </div>
-          <input type="password" id="reg_admin_code" placeholder="Enter mm2026admin" required style="width:100%; padding:0.75rem; border:1.5px solid #f59e0b; border-radius:8px; font-size:0.95rem; background:#fff;">
+          <input type="password" id="reg_admin_code" placeholder="Enter authorization code" required autocomplete="off" style="width:100%; padding:0.75rem; border:1.5px solid #f59e0b; border-radius:8px; font-size:0.95rem; background:#fff;">
         </div>
       ` : ''}
 
