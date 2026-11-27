@@ -16,7 +16,15 @@
     "adminUsername": "admin",
     "adminPassword": "admin123",
     "adminInviteCode": "mm2026admin",
-    "memberPassword": "user123"
+    "memberPassword": "user123",
+    "monthlyDueReminderDay": 10,
+    "fundingNoticeTitle": "Monthly Mahall Funding & Dues Notice",
+    "fundingNoticeMessage": "Dear Mahall Member, please ensure your monthly varisankya and charitable contributions are remitted on time to support regular masjid expenses, staff allowances, and welfare programs.",
+    "fundingNoticeSentDate": "2026-11-27",
+    "upiId": "9847012345@upi",
+    "bankName": "Kerala Gramin Bank, Peruvallur Branch",
+    "bankAccount": "40562100012",
+    "ifsc": "KLGB0040562"
   },
   "families": [],
   "dues": [],

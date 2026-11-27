@@ -295,6 +295,93 @@ function renderAuthRegisterForm() {
         </div>
       </div>
 
+      ${authRegisterType === 'member' ? `
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:0.9rem; margin-top:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="toggleFamilyFields()">
+            <div style="font-weight:800; font-size:0.9rem; color:#0f172a; display:flex; align-items:center; gap:0.4rem;">
+              <span>🏡</span> Complete Family & Member Profile
+            </div>
+            <span id="famToggleIcon" style="font-size:0.85rem; color:#475569; font-weight:700;">▼</span>
+          </div>
+          <div id="famFieldsSection" style="display:block; margin-top:0.75rem;">
+            <div style="font-size:0.75rem; color:#64748b; margin-bottom:0.75rem;">
+              Fill your household details to link your family profile and view your dues.
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div class="auth-form-group">
+                <label>House Name</label>
+                <input type="text" id="reg_house_name" placeholder="e.g. Baitul Aman">
+              </div>
+              <div class="auth-form-group">
+                <label>House Number</label>
+                <input type="text" id="reg_house_number" placeholder="e.g. 112 or 45/A">
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div class="auth-form-group">
+                <label>Ward</label>
+                <input type="text" id="reg_ward" placeholder="Ward 1" value="Ward 1">
+              </div>
+              <div class="auth-form-group">
+                <label>Economic Category</label>
+                <select id="reg_economic_status" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff;">
+                  <option value="APL">APL (General)</option>
+                  <option value="BPL">BPL (Eligible for Subsidized Rates)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem;">
+              <div class="auth-form-group">
+                <label>Age</label>
+                <input type="number" id="reg_age" placeholder="35" value="35">
+              </div>
+              <div class="auth-form-group">
+                <label>Gender</label>
+                <select id="reg_gender" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff;">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="auth-form-group">
+                <label>Blood Group</label>
+                <select id="reg_blood_group" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff;">
+                  <option>O+</option><option>A+</option><option>B+</option><option>AB+</option>
+                  <option>O-</option><option>A-</option><option>B-</option><option>AB-</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div class="auth-form-group">
+                <label>Occupation</label>
+                <input type="text" id="reg_occupation" placeholder="e.g. Teacher, Merchant, Driver">
+              </div>
+              <div class="auth-form-group">
+                <label>Education</label>
+                <input type="text" id="reg_education" placeholder="e.g. Graduate, Plus Two">
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.4rem;">
+              <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.82rem; color:#334155; cursor:pointer;">
+                <input type="checkbox" id="reg_can_donate_blood" checked> Willing to donate blood in emergencies
+              </label>
+              <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.82rem; color:#334155; cursor:pointer;">
+                <input type="checkbox" id="reg_is_pravasi" onchange="const el=document.getElementById('reg_pravasi_details'); if(el) el.style.display=this.checked?'grid':'none';"> Pravasi / Working Abroad (NRI)
+              </label>
+            </div>
+            <div id="reg_pravasi_details" style="display:none; grid-template-columns:1fr 1fr; gap:0.65rem; margin-top:0.6rem; padding:0.6rem; background:#eff6ff; border-radius:8px;">
+              <div class="auth-form-group">
+                <label>Abroad Country</label>
+                <input type="text" id="reg_pravasi_country" placeholder="e.g. UAE, Saudi Arabia, Qatar">
+              </div>
+              <div class="auth-form-group">
+                <label>Abroad WhatsApp / Phone</label>
+                <input type="text" id="reg_abroad_phone" placeholder="e.g. +971 ...">
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
       ${authRegisterType === 'admin' ? `
         <div class="admin-verification-box" style="margin-top:0.75rem; margin-bottom:1rem;">
           <div class="notice-title">
@@ -362,6 +449,20 @@ async function handleAuthLogin(event) {
   }
 }
 
+function toggleFamilyFields() {
+  const el = document.getElementById('famFieldsSection');
+  const icon = document.getElementById('famToggleIcon');
+  if (el) {
+    if (el.style.display === 'none') {
+      el.style.display = 'block';
+      if (icon) icon.textContent = '▼';
+    } else {
+      el.style.display = 'none';
+      if (icon) icon.textContent = '▶';
+    }
+  }
+}
+
 async function handleAuthRegister(event) {
   event.preventDefault();
   const btn = document.getElementById('regSubmitBtn');
@@ -372,7 +473,20 @@ async function handleAuthRegister(event) {
   const phone = document.getElementById('reg_phone').value.trim();
   const username = document.getElementById('reg_username').value.trim();
   const password = document.getElementById('reg_password').value.trim();
-  const houseNumber = document.getElementById('reg_house') ? document.getElementById('reg_house').value.trim() : '';
+
+  const houseName = document.getElementById('reg_house_name') ? document.getElementById('reg_house_name').value.trim() : '';
+  const houseNumber = document.getElementById('reg_house_number') ? document.getElementById('reg_house_number').value.trim() : (document.getElementById('reg_house') ? document.getElementById('reg_house').value.trim() : '');
+  const ward = document.getElementById('reg_ward') ? document.getElementById('reg_ward').value.trim() : 'Ward 1';
+  const economicStatus = document.getElementById('reg_economic_status') ? document.getElementById('reg_economic_status').value : 'APL';
+  const age = document.getElementById('reg_age') ? document.getElementById('reg_age').value : '35';
+  const gender = document.getElementById('reg_gender') ? document.getElementById('reg_gender').value : 'Male';
+  const bloodGroup = document.getElementById('reg_blood_group') ? document.getElementById('reg_blood_group').value : 'O+';
+  const occupation = document.getElementById('reg_occupation') ? document.getElementById('reg_occupation').value.trim() : '';
+  const education = document.getElementById('reg_education') ? document.getElementById('reg_education').value.trim() : '';
+  const canDonateBlood = document.getElementById('reg_can_donate_blood') ? document.getElementById('reg_can_donate_blood').checked : true;
+  const isPravasi = document.getElementById('reg_is_pravasi') ? document.getElementById('reg_is_pravasi').checked : false;
+  const pravasiCountry = document.getElementById('reg_pravasi_country') ? document.getElementById('reg_pravasi_country').value.trim() : '';
+  const abroadPhone = document.getElementById('reg_abroad_phone') ? document.getElementById('reg_abroad_phone').value.trim() : '';
   const adminCodeInput = document.getElementById('reg_admin_code');
   const adminVerificationCode = adminCodeInput ? adminCodeInput.value.trim() : '';
 
@@ -385,7 +499,19 @@ async function handleAuthRegister(event) {
         phone,
         username,
         password,
+        houseName,
         houseNumber,
+        ward,
+        economicStatus,
+        age,
+        gender,
+        bloodGroup,
+        occupation,
+        education,
+        canDonateBlood,
+        isPravasi,
+        pravasiCountry,
+        abroadPhone,
         accountType: authRegisterType,
         adminVerificationCode
       })
@@ -409,71 +535,8 @@ async function handleAuthRegister(event) {
       designation: data.designation,
       phone: data.phone,
       houseNumber: data.houseNumber,
+      familyId: data.familyId,
       status: data.status,
-      permissions: data.permissions
-    };
-    localStorage.setItem('mahall_user', JSON.stringify(currentUser));
-
-    document.body.classList.remove('logged-out');
-    updateAuthPillDisplay();
-    alert(data.message || 'Account created successfully!');
-    switchView('overview');
-  } catch (err) {
-    alert('Network error: ' + err.message);
-    btn.disabled = false;
-    btn.textContent = 'Create Account';
-  }
-}
-
-async function handleAuthRegister(event) {
-  event.preventDefault();
-  const btn = document.getElementById('regSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = 'Creating account...';
-
-  const name = document.getElementById('reg_name').value.trim();
-  const phone = document.getElementById('reg_phone').value.trim();
-  const username = document.getElementById('reg_username').value.trim();
-  const password = document.getElementById('reg_password').value.trim();
-  const houseNumber = document.getElementById('reg_house') ? document.getElementById('reg_house').value.trim() : '';
-  const adminCodeInput = document.getElementById('reg_admin_code');
-  const adminVerificationCode = adminCodeInput ? adminCodeInput.value.trim() : '';
-
-  try {
-    const res = await nativeFetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        phone,
-        username,
-        password,
-        houseNumber,
-        accountType: authRegisterType,
-        adminVerificationCode
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'Registration failed');
-      btn.disabled = false;
-      btn.textContent = (authRegisterType === 'admin') ? 'Verify & Create Admin Account' : 'Create Member Account (Instant)';
-      return;
-    }
-
-    // Success!
-    localStorage.setItem('mahall_token', data.token);
-    currentUser = {
-      id: data.id,
-      role: data.role,
-      username: data.username,
-      name: data.displayName,
-      displayName: data.displayName,
-      designation: data.designation,
-      phone: data.phone,
-      houseNumber: data.houseNumber,
-      status: data.status,
-      adminRequested: data.adminRequested,
       permissions: data.permissions
     };
     localStorage.setItem('mahall_user', JSON.stringify(currentUser));
@@ -824,6 +887,72 @@ async function renderOverview(container) {
       ` : ''}
     </div>
 
+    ${data.memberFundingNotice ? `
+      <!-- MEMBER PERSONALIZED FUNDING & DUES NOTIFICATION -->
+      <div class="data-card" style="margin-bottom:1.5rem; border:2px solid #f59e0b; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); padding:1.25rem 1.5rem; border-radius:14px; box-shadow:0 4px 14px rgba(245,158,11,0.12);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+          <div style="max-width:650px;">
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
+              <span style="font-size:1.35rem;">📢</span>
+              <h3 style="font-size:1.15rem; font-weight:800; color:#92400e; margin:0;">
+                ${data.memberFundingNotice.title || 'Monthly Mahall Funding & Dues Notice'}
+              </h3>
+              <span class="badge" style="background:#fde68a; color:#78350f; font-weight:700; font-size:0.78rem;">
+                📅 Scheduled Reminder (Day ${data.memberFundingNotice.scheduledReminderDay})
+              </span>
+            </div>
+            <p style="font-size:0.88rem; color:#78350f; margin:0; line-height:1.45;">
+              ${data.memberFundingNotice.message}
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge ${data.memberFundingNotice.balanceDue === 0 ? 'badge-success' : 'badge-danger'}" style="font-size:0.85rem; padding:0.35rem 0.75rem;">
+              ${data.memberFundingNotice.balanceDue === 0 ? '✓ Dues Cleared (അടച്ചു)' : '⏳ Dues Pending (കുടിശ്ശികയുണ്ട്)'}
+            </span>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem; background:#ffffff; border-radius:10px; padding:0.85rem 1.15rem; border:1px solid #fde68a;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:0.84rem; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:0.5rem; margin-bottom:0.6rem;">
+            <span><strong>Family:</strong> ${data.memberFundingNotice.houseName} (House #${data.memberFundingNotice.houseNumber}) • Head: ${data.memberFundingNotice.familyHead}</span>
+            <span><strong>Financial Year:</strong> 2026-2027</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem; text-align:center;">
+            <div style="background:#f8fafc; padding:0.6rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:#64748b;">Monthly Varisankya</div>
+              <div style="font-weight:800; font-size:1.05rem; color:#0f172a;">₹ ${data.memberFundingNotice.monthlyVarisankya}/mo</div>
+            </div>
+            <div style="background:#f8fafc; padding:0.6rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:#64748b;">Ramadan Fund</div>
+              <div style="font-weight:800; font-size:1.05rem; color:#0f172a;">₹ ${data.memberFundingNotice.ramadanFund}</div>
+            </div>
+            <div style="background:#f8fafc; padding:0.6rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:#64748b;">Nabidinam Fund</div>
+              <div style="font-weight:800; font-size:1.05rem; color:#0f172a;">₹ ${data.memberFundingNotice.nabidinamFund}</div>
+            </div>
+            <div style="background:#fef2f2; padding:0.6rem; border-radius:8px; border:1px solid #fecaca;">
+              <div style="font-size:0.75rem; color:#991b1b; font-weight:700;">Total Balance Due</div>
+              <div style="font-weight:900; font-size:1.15rem; color:#b91c1c;">₹ ${data.memberFundingNotice.balanceDue.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div style="font-size:0.82rem; color:#334155;">
+              💳 <strong>Remittance Info:</strong> UPI: <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:700;">${data.memberFundingNotice.paymentDetails.upiId}</code> | Bank: <strong>${data.memberFundingNotice.paymentDetails.bankName}</strong> (A/C: ${data.memberFundingNotice.paymentDetails.accountNo})
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-secondary" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="copyToClipboard('${data.memberFundingNotice.paymentDetails.upiId}', 'UPI ID Copied!')">
+                📋 Copy UPI
+              </button>
+              <button class="btn btn-primary" style="font-size:0.78rem; padding:0.35rem 0.75rem;" onclick="openPaymentModal('${data.memberFundingNotice.balanceDue}', '${data.memberFundingNotice.paymentDetails.upiId}')">
+                💳 Pay Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    ` : ''}
+
     <!-- QUICK SUMMARY METRICS -->
     <div class="metrics-grid">
       <div class="metric-card">
@@ -1043,7 +1172,21 @@ async function renderFamilies(container, filterType = 'all', searchQuery = '') {
 
     <!-- FAMILIES LIST -->
     <div style="display:flex; flex-direction:column; gap:1.25rem;">
-      ${(families || []).length === 0 ? `<div style="text-align:center; padding:3rem; background:white; border-radius:14px; color:#64748b;">No family records found. Click <strong>+ Add New Family</strong> to create your first household.</div>` : ''}
+      ${(!isSecretary && (!currentUser?.familyId || (families || []).length === 0)) ? `
+        <div class="data-card" style="padding:2rem; text-align:center; background:#f0fdf4; border:2px dashed #86efac; border-radius:14px; margin-bottom:1.25rem;">
+          <div style="font-size:2.5rem; margin-bottom:0.5rem;">🏡</div>
+          <h3 style="color:#166534; font-size:1.25rem; font-weight:800; margin-bottom:0.4rem;">
+            ${isMl ? 'നിങ്ങളുടെ കുടുംബ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്യുക' : 'Register Your Family & Household'}
+          </h3>
+          <p style="color:#15803d; font-size:0.9rem; max-width:550px; margin:0 auto 1.25rem auto;">
+            ${isMl ? 'മഹല്ല് പോർട്ടലിൽ നിങ്ങളുടെ വീട്ടുനമ്പർ, കുടുംബാംഗങ്ങൾ, വിദ്യാഭ്യാസം, തൊഴിൽ എന്നിവ ചേർത്ത് സബ്സ്ക്രിപ്ഷൻ വിവരങ്ങൾ പരിശോധിക്കുക.' : 'Provide your house details, add family members, and manage your monthly subscriptions easily.'}
+          </p>
+          <button class="btn btn-primary" onclick="openAddFamilyModal()" style="font-weight:800; padding:0.65rem 1.25rem;">
+            ➕ ${isMl ? 'എന്റെ കുടുംബം ചേർക്കുക' : 'Register My Family'}
+          </button>
+        </div>
+      ` : ''}
+      ${(families || []).length === 0 && (isSecretary || currentUser?.familyId) ? `<div style="text-align:center; padding:3rem; background:white; border-radius:14px; color:#64748b;">No family records found. Click <strong>+ Add New Family</strong> to create your first household.</div>` : ''}
       ${(families || []).map(fam => `
         <div class="data-card" style="padding:1.35rem;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.85rem; margin-bottom:0.85rem;">
@@ -1962,10 +2105,44 @@ async function renderSettings(container) {
           </div>
         </div>
 
+        <div class="form-row" style="margin-top:1rem;">
+          <div class="form-group">
+            <label>Monthly Due Reminder Day of Month (1-31)</label>
+            <input type="number" id="s_monthlyDueReminderDay" min="1" max="31" value="${s.monthlyDueReminderDay || 10}">
+          </div>
+          <div class="form-group">
+            <label>UPI Remittance ID</label>
+            <input type="text" id="s_upiId" value="${s.upiId || '9847012345@upi'}">
+          </div>
+        </div>
+
         <div style="margin-top:2rem;">
           <button type="submit" class="btn btn-primary">Save Settings</button>
         </div>
       </form>
+    </div>
+
+    <!-- SCHEDULED MONTHLY FUNDING & DUES NOTIFICATION -->
+    <div class="data-card" style="padding:1.75rem 2rem; max-width:800px; margin-top:1.5rem; border:2px solid #f59e0b; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-radius:14px; box-shadow:0 4px 14px rgba(245,158,11,0.12);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
+        <div style="max-width:520px;">
+          <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+            <span style="font-size:1.5rem;">📅</span>
+            <h3 style="font-size:1.2rem; color:#92400e; font-weight:800; margin:0;">
+              Scheduled Member Funding & Dues Notice
+            </h3>
+          </div>
+          <p style="font-size:0.88rem; color:#78350f; margin:0; line-height:1.5;">
+            Automated monthly reminder schedule: Notify every member about their Varisankya, Ramadan Fund, Nabidinam Fund, and total pending balance. Includes direct WhatsApp broadcast dispatcher.
+          </p>
+          <div style="margin-top:0.6rem; font-size:0.82rem; color:#92400e; font-weight:700;">
+            Current Schedule: Day ${s.monthlyDueReminderDay || 10} of every month • Last Broadcast: ${s.fundingNoticeSentDate ? s.fundingNoticeSentDate.split('T')[0] : 'Not yet'}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openFundingNoticeModal()" style="font-size:0.92rem; font-weight:700; padding:0.75rem 1.35rem; border-radius:10px; background:#d97706; border-color:#d97706; box-shadow:0 4px 12px rgba(217,119,6,0.25);">
+          📢 Schedule & Broadcast
+        </button>
+      </div>
     </div>
 
     <!-- SECURITY & USER ACCOUNTS ACCESS GATEWAY -->
@@ -2738,7 +2915,9 @@ async function saveSettings(e) {
     district: document.getElementById('s_district').value,
     postOffice: document.getElementById('s_postOffice').value,
     defaultVarisankya: Number(document.getElementById('s_defaultVarisankya').value),
-    inHandBalance: Number(document.getElementById('s_inHandBalance').value)
+    inHandBalance: Number(document.getElementById('s_inHandBalance').value),
+    monthlyDueReminderDay: document.getElementById('s_monthlyDueReminderDay') ? Number(document.getElementById('s_monthlyDueReminderDay').value) : 10,
+    upiId: document.getElementById('s_upiId') ? document.getElementById('s_upiId').value.trim() : '9847012345@upi'
   };
 
   const res = await fetch('/api/settings', {
@@ -3003,14 +3182,174 @@ function openCustomWhatsAppModal(name, phone) {
   );
 }
 
+function copyToClipboard(text, msg = 'Copied to clipboard!') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert(msg)).catch(() => prompt('Copy text:', text));
+  } else {
+    prompt('Copy text:', text);
+  }
+}
+
+function openPaymentModal(amount, upiId) {
+  showModal(
+    '💳 Mahall Online Remittance',
+    `
+      <div style="text-align:center; padding:0.5rem 0;">
+        <div style="font-size:2.2rem; margin-bottom:0.35rem;">🕌</div>
+        <h3 style="font-size:1.15rem; font-weight:800; color:#065f46;">Masjidul Muhaymin Mahall Jamaat</h3>
+        <p style="font-size:0.85rem; color:#64748b; margin-top:0.25rem;">Direct digital remittance for Varisankya & Contributions</p>
+        
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:1.15rem; margin-top:1rem; text-align:left;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <span style="color:#64748b; font-size:0.85rem;">Pending Amount:</span>
+            <span style="font-weight:800; color:#15803d; font-size:1.15rem;">₹ ${Number(amount).toLocaleString()}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <span style="color:#64748b; font-size:0.85rem;">UPI ID:</span>
+            <span style="font-weight:700; color:#0f172a; font-family:monospace;">${upiId || '9847012345@upi'}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#64748b; font-size:0.85rem;">Bank:</span>
+            <span style="font-weight:600; color:#0f172a; font-size:0.85rem;">Kerala Gramin Bank (A/C: 40562100012)</span>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem; display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+          <a href="upi://pay?pa=${upiId || '9847012345@upi'}&pn=Masjidul%20Muhaymin&am=${amount}&cu=INR" class="btn btn-primary" style="padding:0.65rem 1.15rem; font-weight:800;">
+            🚀 Open UPI / GPay / PhonePe
+          </a>
+          <button class="btn btn-secondary" onclick="copyToClipboard('${upiId || '9847012345@upi'}', 'UPI ID Copied!')">
+            📋 Copy UPI
+          </button>
+        </div>
+      </div>
+    `,
+    `<button class="btn btn-secondary" onclick="closeModal()">Close</button>`
+  );
+}
+
+function openFundingNoticeModal() {
+  const settings = appState.overview?.settings || {};
+  showModal(
+    '📢 Schedule & Broadcast Member Funding Notice',
+    `
+      <div style="padding:0.25rem;">
+        <p style="font-size:0.86rem; color:#64748b; margin-bottom:1rem; line-height:1.45;">
+          Configure the notification date/day and message. Members will see their personalized dues in their portal dashboard, and you can send 1-click WhatsApp alerts to all family heads.
+        </p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Monthly Reminder Day of Month (1-31) *</label>
+            <input type="number" id="fnotice_day" min="1" max="31" value="${settings.monthlyDueReminderDay || 10}" required>
+          </div>
+          <div class="form-group">
+            <label>Scheduled Broadcast Date</label>
+            <input type="date" id="fnotice_date" value="${new Date().toISOString().split('T')[0]}">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:0.75rem;">
+          <label>Notification Title *</label>
+          <input type="text" id="fnotice_title" value="${settings.fundingNoticeTitle || 'Monthly Mahall Funding & Dues Notice'}" required>
+        </div>
+
+        <div class="form-group" style="margin-top:0.75rem;">
+          <label>Notice Message for Members *</label>
+          <textarea id="fnotice_msg" rows="3" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem;">${settings.fundingNoticeMessage || 'Dear Mahall Member, please ensure your monthly varisankya and charitable contributions are remitted on time to support regular masjid expenses, staff allowances, and welfare programs.'}</textarea>
+        </div>
+      </div>
+    `,
+    `
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitFundingBroadcast()">🚀 Send & Broadcast to All Members</button>
+    `
+  );
+}
+
+async function submitFundingBroadcast() {
+  const day = document.getElementById('fnotice_day').value;
+  const date = document.getElementById('fnotice_date').value;
+  const title = document.getElementById('fnotice_title').value;
+  const msg = document.getElementById('fnotice_msg').value;
+
+  const res = await fetch('/api/notifications/broadcast-funding', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      monthlyDueReminderDay: Number(day) || 10,
+      fundingNoticeDate: date,
+      fundingNoticeTitle: title,
+      fundingNoticeMessage: msg
+    })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    alert(data.error || 'Failed to broadcast funding notice');
+    return;
+  }
+
+  showModal(
+    '✅ Funding Notice Dispatched & Ready',
+    `
+      <div style="padding:0.25rem;">
+        <div style="display:flex; justify-content:space-around; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:0.85rem; margin-bottom:1rem; text-align:center;">
+          <div>
+            <div style="font-size:0.75rem; color:#166534;">Total Families</div>
+            <div style="font-size:1.2rem; font-weight:800; color:#14532d;">${data.totalFamilies}</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:#991b1b;">Pending Dues</div>
+            <div style="font-size:1.2rem; font-weight:800; color:#b91c1c;">${data.pendingFamiliesCount} Families</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:#991b1b;">Total Pending</div>
+            <div style="font-size:1.2rem; font-weight:800; color:#b91c1c;">₹ ${data.totalPendingAcrossMahall.toLocaleString()}</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem; color:#475569; margin-bottom:0.75rem;">
+          Portal notice banner updated! You can also click below to send personalized WhatsApp alerts to each family head:
+        </p>
+
+        <div style="max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
+          ${(data.broadcastList || []).map(b => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.85rem; border-bottom:1px solid #f1f5f9; gap:0.5rem; flex-wrap:wrap;">
+              <div>
+                <strong>${b.headName}</strong> <span style="font-size:0.8rem; color:#64748b;">(H#${b.houseNumber}, ${b.houseName})</span>
+                <div style="font-size:0.8rem; color:${b.balanceDue > 0 ? '#b91c1c' : '#15803d'}; font-weight:600;">
+                  Due: ₹${b.balanceDue.toLocaleString()} • Status: ${b.status}
+                </div>
+              </div>
+              <div>
+                ${b.whatsAppUrl ? `
+                  <a href="${b.whatsAppUrl}" target="_blank" class="btn btn-secondary" style="font-size:0.75rem; padding:0.35rem 0.65rem; color:#15803d; border-color:#86efac; background:#f0fdf4;">
+                    💬 WhatsApp
+                  </a>
+                ` : `<span style="font-size:0.75rem; color:#94a3b8;">No phone</span>`}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `,
+    `<button class="btn btn-primary" onclick="closeModal(); renderCurrentView();">Done</button>`
+  );
+}
+
 function openAddFamilyModal() {
+  const defaultHead = (currentUser && currentUser.role === 'user') ? (currentUser.name || '') : '';
+  const defaultPhone = (currentUser && currentUser.role === 'user') ? (currentUser.phone || '') : '';
+  const defaultHouse = (currentUser && currentUser.role === 'user') ? (currentUser.houseNumber || '') : '';
+
   showModal(
     '+ പുതിയ വീട് / കുടുംബം ചേർക്കുക',
     `
       <div class="form-row">
         <div class="form-group">
           <label>വീട്ടുനമ്പർ (House No) *</label>
-          <input type="text" id="newFam_houseNumber" placeholder="e.g. 124" required>
+          <input type="text" id="newFam_houseNumber" placeholder="e.g. 124" value="${defaultHouse}" required>
         </div>
         <div class="form-group">
           <label>വീട്ടുപേര് (House Name) *</label>
@@ -3020,11 +3359,11 @@ function openAddFamilyModal() {
       <div class="form-row" style="margin-top:0.75rem;">
         <div class="form-group">
           <label>കുടുംബനാഥന്റെ പേര് *</label>
-          <input type="text" id="newFam_headName" placeholder="Full name" required>
+          <input type="text" id="newFam_headName" placeholder="Full name" value="${defaultHead}" required>
         </div>
         <div class="form-group">
           <label>ഫോൺ നമ്പർ *</label>
-          <input type="text" id="newFam_headPhone" placeholder="+91 ..." required>
+          <input type="text" id="newFam_headPhone" placeholder="+91 ..." value="${defaultPhone}" required>
         </div>
       </div>
       <div class="form-row" style="margin-top:0.75rem;">
@@ -3058,15 +3397,20 @@ function openAddFamilyModal() {
 
 async function submitAddFamily() {
   const payload = {
-    houseNumber: document.getElementById('newFam_houseNumber').value,
-    houseName: document.getElementById('newFam_houseName').value,
-    headName: document.getElementById('newFam_headName').value,
-    headPhone: document.getElementById('newFam_headPhone').value,
+    houseNumber: document.getElementById('newFam_houseNumber').value.trim(),
+    houseName: document.getElementById('newFam_houseName').value.trim(),
+    headName: document.getElementById('newFam_headName').value.trim(),
+    headPhone: document.getElementById('newFam_headPhone').value.trim(),
     economicStatus: document.getElementById('newFam_economicStatus').value,
     bloodGroup: document.getElementById('newFam_bloodGroup').value,
     medicalAidNeeded: document.getElementById('newFam_medicalAidNeeded').checked,
     duesCategory: document.getElementById('newFam_economicStatus').value === 'BPL' ? 'concession' : 'full'
   };
+
+  if (!payload.houseNumber || !payload.headName) {
+    alert('Please enter House Number and Head Name');
+    return;
+  }
 
   const res = await fetch('/api/families', {
     method: 'POST',
@@ -3074,8 +3418,17 @@ async function submitAddFamily() {
     body: JSON.stringify(payload)
   });
   if (res.ok) {
+    const data = await res.json();
+    if (currentUser && currentUser.role === 'user') {
+      currentUser.familyId = data.family?.id;
+      currentUser.houseNumber = data.family?.houseNumber;
+      localStorage.setItem('mahall_user', JSON.stringify(currentUser));
+    }
     closeModal();
     renderCurrentView();
+  } else {
+    const err = await res.json();
+    alert(err.error || 'Failed to save family');
   }
 }
 

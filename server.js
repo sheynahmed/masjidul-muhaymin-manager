@@ -384,6 +384,102 @@ const server = http.createServer(async (req, res) => {
 
       const assignedRole = wantsAdmin ? 'admin' : 'user';
       const newId = `USR-${assignedRole === 'admin' ? 'ADM' : 'MEM'}-${String(db.users.length + 1).padStart(2, '0')}`;
+      
+      let createdFamilyId = '';
+      const cleanHouseNumber = (houseNumber || payload.familyHouseNumber || '').trim();
+
+      // If registering as a member and family/member data is supplied, auto-create the family record
+      if (assignedRole === 'user' && (cleanHouseNumber || payload.houseName || payload.createFamily || payload.age)) {
+        if (!db.families) db.families = [];
+        const famCount = db.families.length + 1;
+        const newFamId = 'FAM-2026-' + String(famCount).padStart(3, '0');
+        const mahallId = payload.mahallId || `MM-${String(famCount).padStart(2, '0')}A`;
+        const houseNum = cleanHouseNumber || String(famCount);
+        const houseName = (payload.houseName || 'Residence').trim();
+        const ward = (payload.ward || 'Ward 1').trim();
+        const economicStatus = payload.economicStatus === 'BPL' ? 'BPL' : 'APL';
+        const duesCat = payload.duesCategory || (economicStatus === 'BPL' ? 'concession' : 'full');
+
+        const headMember = {
+          id: `MEM-${newFamId}-1`,
+          name: name.trim(),
+          relation: payload.relation || 'Head',
+          gender: payload.gender || 'Male',
+          age: Number(payload.age) || 35,
+          bloodGroup: payload.bloodGroup || 'O+',
+          maritalStatus: payload.maritalStatus || 'Married',
+          education: (payload.education || '').trim(),
+          occupation: (payload.occupation || '').trim(),
+          phone: (phone || '').trim(),
+          canDonateBlood: !!payload.canDonateBlood,
+          isPravasi: !!payload.isPravasi,
+          pravasiCountry: (payload.pravasiCountry || '').trim(),
+          abroadPhone: (payload.abroadPhone || '').trim()
+        };
+
+        const extraMembers = Array.isArray(payload.members) ? payload.members.map((m, idx) => ({
+          id: `MEM-${newFamId}-${idx + 2}`,
+          name: (m.name || '').trim(),
+          relation: m.relation || 'Member',
+          gender: m.gender || 'Male',
+          age: Number(m.age) || 20,
+          bloodGroup: m.bloodGroup || 'O+',
+          maritalStatus: m.maritalStatus || 'Single',
+          education: (m.education || '').trim(),
+          occupation: (m.occupation || '').trim(),
+          phone: (m.phone || '').trim(),
+          canDonateBlood: !!m.canDonateBlood,
+          isPravasi: !!m.isPravasi,
+          pravasiCountry: (m.pravasiCountry || '').trim(),
+          abroadPhone: (m.abroadPhone || '').trim()
+        })) : [];
+
+        const newFamily = {
+          id: newFamId,
+          mahallId,
+          houseNumber: houseNum,
+          houseName,
+          ward,
+          headName: name.trim(),
+          headPhone: (phone || '').trim(),
+          economicStatus,
+          duesCategory: duesCat,
+          medicalAidNeeded: !!payload.medicalAidNeeded,
+          medicalAidDetails: (payload.medicalAidDetails || '').trim(),
+          address: `${houseName}, Door ${houseNum}, ${ward}, Muhaymin Nagar`,
+          registeredDate: new Date().toISOString().split('T')[0],
+          status: 'active',
+          members: [headMember, ...extraMembers]
+        };
+
+        db.families.push(newFamily);
+
+        const defaultVar = duesCat === 'exempt' ? 0 : 
+          (duesCat === 'concession' ? Math.round((db.settings?.defaultVarisankya || 100) / 2) : (db.settings?.defaultVarisankya || 100));
+        const ramadan = duesCat === 'exempt' ? 0 : (db.settings?.ramadanFund || 250);
+        const nabidinam = duesCat === 'exempt' ? 0 : (db.settings?.nabidinamFund || 100);
+        const totalPayable = (defaultVar * 12) + ramadan + nabidinam;
+
+        if (!db.dues) db.dues = [];
+        db.dues.push({
+          familyId: newFamId,
+          financialYear: db.settings?.currentFinancialYear || '2026-2027',
+          monthlyVarisankya: defaultVar,
+          ramadanFund: ramadan,
+          nabidinamFund: nabidinam,
+          totalPayable,
+          totalPaid: 0,
+          balanceDue: totalPayable,
+          months: {
+            Apr: 'pending', May: 'pending', Jun: 'pending', Jul: 'pending',
+            Aug: 'pending', Sep: 'pending', Oct: 'pending', Nov: 'pending',
+            Dec: 'pending', Jan: 'pending', Feb: 'pending', Mar: 'pending'
+          }
+        });
+
+        createdFamilyId = newFamId;
+      }
+
       const newUser = {
         id: newId,
         username: cleanUser,
@@ -392,7 +488,8 @@ const server = http.createServer(async (req, res) => {
         role: assignedRole,
         designation: assignedRole === 'admin' ? 'Mahall Committee Admin' : 'Mahall Member',
         phone: (phone || '').trim(),
-        houseNumber: (houseNumber || '').trim(),
+        houseNumber: cleanHouseNumber,
+        familyId: createdFamilyId,
         status: 'active',
         createdAt: new Date().toISOString().split('T')[0]
       };
@@ -404,7 +501,7 @@ const server = http.createServer(async (req, res) => {
         displayName: newUser.name,
         role: newUser.role,
         action: 'REGISTER',
-        details: `New account registered: ${newUser.username} (${newUser.name}) as ${newUser.role}`,
+        details: `New account registered: ${newUser.username} (${newUser.name}) as ${newUser.role}${createdFamilyId ? ` with Family ${createdFamilyId}` : ''}`,
         docNumber: newId,
         ip: clientIp
       });
@@ -418,6 +515,7 @@ const server = http.createServer(async (req, res) => {
         designation: newUser.designation,
         phone: newUser.phone,
         houseNumber: newUser.houseNumber,
+        familyId: newUser.familyId,
         status: newUser.status,
         permissions: newUser.role === 'admin'
           ? ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
@@ -754,8 +852,10 @@ const server = http.createServer(async (req, res) => {
       // Member view: confidential treasury figures hidden, personalized family dues provided
       let userFamilyDues = null;
       let userFamilyReceipts = [];
-      if (currentSession && currentSession.role === 'user' && currentSession.familyId) {
+      let memberFundingNotice = null;
+      if (currentSession && currentSession.role === 'user') {
         const myDue = (db.dues || []).find(d => d.familyId === currentSession.familyId);
+        const myFam = (db.families || []).find(f => f.id === currentSession.familyId || (currentSession.houseNumber && f.houseNumber === currentSession.houseNumber));
         if (myDue) {
           userFamilyDues = {
             totalPayable: myDue.totalPayable,
@@ -764,15 +864,135 @@ const server = http.createServer(async (req, res) => {
           };
         }
         userFamilyReceipts = (db.transactions || [])
-          .filter(t => t.type === 'receipt' && (t.familyId === currentSession.familyId || t.houseNumber === currentSession.houseNumber))
+          .filter(t => t.type === 'receipt' && (t.familyId === currentSession.familyId || (currentSession.houseNumber && t.houseNumber === currentSession.houseNumber)))
           .slice(0, 5);
+
+        const reminderDay = Number(db.settings?.monthlyDueReminderDay) || 10;
+        const currentDay = new Date().getDate();
+        const hasNotice = !!db.settings?.fundingNoticeSentDate;
+
+        memberFundingNotice = {
+          active: true,
+          scheduledReminderDay: reminderDay,
+          isReminderPeriod: currentDay >= reminderDay || hasNotice,
+          title: db.settings?.fundingNoticeTitle || 'Monthly Mahall Funding & Dues Notice',
+          message: db.settings?.fundingNoticeMessage || 'Dear Mahall Member, please ensure your monthly varisankya and charitable contributions are remitted on time to support regular masjid expenses, staff allowances, and welfare programs.',
+          familyHead: myFam?.headName || currentSession.displayName,
+          houseNumber: myFam?.houseNumber || currentSession.houseNumber || 'N/A',
+          houseName: myFam?.houseName || 'Residence',
+          monthlyVarisankya: myDue ? myDue.monthlyVarisankya : (db.settings?.defaultVarisankya || 100),
+          ramadanFund: myDue ? myDue.ramadanFund : (db.settings?.ramadanFund || 250),
+          nabidinamFund: myDue ? myDue.nabidinamFund : (db.settings?.nabidinamFund || 100),
+          totalPayable: myDue ? myDue.totalPayable : 0,
+          totalPaid: myDue ? myDue.totalPaid : 0,
+          balanceDue: myDue ? myDue.balanceDue : 0,
+          paymentStatus: (myDue && myDue.balanceDue === 0) ? 'Paid' : 'Pending',
+          paymentDetails: {
+            upiId: db.settings?.upiId || '9847012345@upi',
+            bankName: db.settings?.bankName || 'Kerala Gramin Bank',
+            accountNo: db.settings?.bankAccount || '40562100012',
+            ifsc: db.settings?.ifsc || 'KLGB0040562'
+          }
+        };
       }
 
       return sendJson({
         ...baseOverview,
         isMemberView: true,
         userFamilyDues,
+        memberFundingNotice,
         recentTransactions: userFamilyReceipts
+      });
+    }
+
+    // FUNDING & DUES NOTIFICATION BROADCAST (Admin Controlled)
+    if (pathname === '/api/notifications/broadcast-funding' && method === 'POST') {
+      if (!currentSession || currentSession.role !== 'admin') {
+        return sendError('Unauthorized: Only administrators can schedule and send funding notifications', 403);
+      }
+      const payload = await parseJsonBody(req);
+      const db = readDb();
+      if (!db.settings) db.settings = {};
+
+      if (payload.monthlyDueReminderDay !== undefined) {
+        db.settings.monthlyDueReminderDay = Number(payload.monthlyDueReminderDay) || 10;
+      }
+      if (payload.fundingNoticeDate) {
+        db.settings.fundingNoticeDate = payload.fundingNoticeDate;
+      }
+      if (payload.fundingNoticeTitle) {
+        db.settings.fundingNoticeTitle = payload.fundingNoticeTitle.trim();
+      }
+      if (payload.fundingNoticeMessage) {
+        db.settings.fundingNoticeMessage = payload.fundingNoticeMessage.trim();
+      }
+      db.settings.fundingNoticeSentDate = new Date().toISOString();
+
+      const title = db.settings.fundingNoticeTitle || 'Monthly Mahall Funding & Dues Notice';
+      const message = db.settings.fundingNoticeMessage || 'Dear Member, please review your monthly varisankya and charitable dues.';
+
+      // Add announcement to db.announcements so it is saved in records
+      if (!db.announcements) db.announcements = [];
+      const annId = `ANN-FUND-${Date.now()}`;
+      db.announcements.unshift({
+        id: annId,
+        title,
+        category: 'Funding & Dues',
+        date: new Date().toISOString().split('T')[0],
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        content: message,
+        isFundingNotice: true,
+        whatsAppDraft: `🕌 *${db.settings.jamaatNameMl || 'മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് ജമാഅത്ത്'}*\n📢 *${title}*\n\n${message}\n\n- സെക്രട്ടറി, മഹല്ല് കമ്മറ്റി`
+      });
+
+      // Prepare personalized broadcast items for every family
+      let pendingFamiliesCount = 0;
+      let totalPendingAcrossMahall = 0;
+
+      const broadcastList = (db.families || []).map(f => {
+        const d = (db.dues || []).find(due => due.familyId === f.id);
+        const bal = d ? d.balanceDue : 0;
+        if (bal > 0) {
+          pendingFamiliesCount++;
+          totalPendingAcrossMahall += bal;
+        }
+
+        const phone = (f.headPhone || '').replace(/[^0-9]/g, '');
+        const waText = `🕌 *${db.settings?.jamaatNameMl || 'മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് ജമാഅത്ത്'}*\n📢 *${title}*\n\nപ്രിയപ്പെട്ട *${f.headName}* (വീട്ടു നമ്പർ: *${f.houseNumber}*, ${f.houseName}),\n${message}\n\n💰 *കുടുംബത്തിന്റെ കുടിശ്ശിക വിവരങ്ങൾ:*\n• മാസവരി നിരക്ക്: ₹${d?.monthlyVarisankya || 100}/മാസം\n• റമദാൻ ഫണ്ട്: ₹${d?.ramadanFund || 0}\n• നബിദിന ഫണ്ട്: ₹${d?.nabidinamFund || 0}\n• ആകെ കുടിശ്ശിക (Balance Due): *₹${bal}*\n• സ്റ്റാറ്റസ്: *${bal === 0 ? 'തീർപ്പാക്കി (Cleared)' : 'കുടിശ്ശികയുണ്ട് (Pending)'}*\n\n💳 *Remittance / ബാങ്ക് വിവരങ്ങൾ:*\nUPI: ${db.settings?.upiId || '9847012345@upi'}\nബാങ്ക്: ${db.settings?.bankName || 'Kerala Gramin Bank'}, A/C: ${db.settings?.bankAccount || '40562100012'}\n\n- സെക്രട്ടറി, മസ്ജിദുൽ മുഹൈമിൻ`;
+        const waUrl = phone ? `https://api.whatsapp.com/send?phone=${phone.startsWith('91') ? phone : '91' + phone}&text=${encodeURIComponent(waText)}` : '';
+
+        return {
+          familyId: f.id,
+          houseNumber: f.houseNumber,
+          houseName: f.houseName,
+          headName: f.headName,
+          phone: f.headPhone,
+          balanceDue: bal,
+          status: bal === 0 ? 'Paid' : 'Pending',
+          whatsAppUrl: waUrl,
+          messageDraft: waText
+        };
+      });
+
+      logActivity(db, {
+        username: currentSession.username,
+        displayName: currentSession.displayName,
+        role: currentSession.role,
+        action: 'FUNDING_NOTICE_BROADCAST',
+        details: `Sent/Scheduled funding notification "${title}" to ${broadcastList.length} families (${pendingFamiliesCount} with pending balance)`,
+        docNumber: annId,
+        ip: req.socket.remoteAddress || ''
+      });
+
+      writeDb(db);
+      return sendJson({
+        success: true,
+        message: `Funding notification recorded and prepared for ${broadcastList.length} families!`,
+        totalFamilies: broadcastList.length,
+        pendingFamiliesCount,
+        totalPendingAcrossMahall,
+        settings: db.settings,
+        broadcastList
       });
     }
 
@@ -841,8 +1061,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/families' && method === 'POST') {
-      if (!currentSession || currentSession.role !== 'admin') {
-        return sendError('Unauthorized: Only administrators can register new families', 403);
+      if (!currentSession) {
+        return sendError('Unauthorized: Please login to register a family', 401);
       }
       const payload = await parseJsonBody(req);
       if (!payload.headName || !payload.houseNumber) {
@@ -865,18 +1085,18 @@ const server = http.createServer(async (req, res) => {
         duesCategory: payload.duesCategory || 'full',
         medicalAidNeeded: !!payload.medicalAidNeeded,
         medicalAidDetails: payload.medicalAidDetails || '',
-        address: `${payload.houseName || 'Residence'}, Door ${payload.houseNumber}, Muhaymin Nagar`,
+        address: `${payload.houseName || 'Residence'}, Door ${payload.houseNumber}, ${payload.ward || 'Ward 1'}, Muhaymin Nagar`,
         registeredDate: new Date().toISOString().split('T')[0],
         status: 'active',
         members: payload.members || [
           {
             id: `MEM-${id}-1`,
             name: payload.headName,
-            relation: 'Head',
+            relation: payload.relation || 'Head',
             gender: payload.gender || 'Male',
             age: Number(payload.age) || 45,
             bloodGroup: payload.bloodGroup || 'O+',
-            maritalStatus: 'Married',
+            maritalStatus: payload.maritalStatus || 'Married',
             education: payload.education || '',
             occupation: payload.occupation || '',
             phone: payload.headPhone || '',
@@ -889,6 +1109,15 @@ const server = http.createServer(async (req, res) => {
       };
 
       db.families.push(newFamily);
+
+      // Link newly created family to the current member user if they didn't have one
+      if (currentSession.role === 'user') {
+        const u = (db.users || []).find(user => user.id === currentSession.id || user.username === currentSession.username);
+        if (u) {
+          u.familyId = id;
+          u.houseNumber = payload.houseNumber;
+        }
+      }
 
       // Create dues account
       const defaultVarisankya = payload.duesCategory === 'exempt' ? 0 : 
