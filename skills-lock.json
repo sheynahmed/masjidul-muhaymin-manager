@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "skills": {
+    "beautiful-article": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/beautiful-article/SKILL.md",
+      "computedHash": "7e0a775e8782df33477057a0eb758993519819f8748f4e21c4b36911df2a9573"
+    },
+    "gpt-image-2": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/gpt-image-2/SKILL.md",
+      "computedHash": "51d57ae03f93f1b16e06b398c4d00de2f4c746cfd1221d0c2a3f96f4bb143ff1"
+    },
+    "kb-retriever": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/kb-retriever/SKILL.md",
+      "computedHash": "76ee45af3e69c69aa2f81c5bf1bf523fbe4ab75b7e279239ef68942f48237ef8"
+    },
+    "motion-showreel": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/motion-showreel/SKILL.md",
+      "computedHash": "85f3a49486c095794c3463103e944df0368a7b1c6721fcd9038d7dc9670929ac"
+    },
+    "web-design-engineer": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-engineer/SKILL.md",
+      "computedHash": "c8fcbb8fa6b93cb47a1dec38c300489a2eb10b2874dc1a03e0e69163cf8b40d2"
+    },
+    "web-video-presentation": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/web-video-presentation/SKILL.md",
+      "computedHash": "37632c3d19c047ff0eb7b3e7c3159c0adad9c040554f52cf4d3324a42ae3df9d"
+    }
+  }
+}

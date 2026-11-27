@@ -1,0 +1,8 @@
+.git
+.gitignore
+.env
+.gemini
+android-project
+README.md
+scratch
+*.log

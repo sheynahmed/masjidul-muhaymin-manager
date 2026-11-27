@@ -1,0 +1,19 @@
+{
+  "name": "masjidul-muhaymin-mahall",
+  "version": "2.0.0",
+  "description": "Comprehensive Mahall Management System for Masjidul Muhaymin Jamaat (മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് മാനേജ്മെന്റ് സിസ്റ്റം).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "mahall",
+    "masjid",
+    "jamaat",
+    "kerala",
+    "management-system"
+  ],
+  "author": "Masjidul Muhaymin Jamaat IT",
+  "license": "MIT"
+}

@@ -1,0 +1,615 @@
+/* ==========================================================================
+   Masjidul Muhaymin Mahall Manager - Garden Editorial System (Aesop & Muji Anchor)
+   Aesthetic: Warm Chamois, Deep Forest Emerald, Rich Amber, Literary Serif Typography
+   Philosophy: Quiet dignity, restrained elegance, zero noise, high readability
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Aesop & Muji Ground & Surfaces */
+  --ground: #F4F1EA;              /* Warm chamois / unbleached linen ground */
+  --surface: #FCFAF6;             /* Clean bone card surface */
+  --surface-raised: #FFFFFF;      /* Pure white elevation */
+  --surface-subtle: #ECE7DC;      /* Subtle tinted container */
+  --border-hairline: #DCD5C5;     /* Tactile natural paper hairline border */
+  --border-focus: #0A3C2F;        /* Deep forest focus rule */
+
+  /* Ink & Typography */
+  --ink-primary: #1C1C1A;         /* Rich near-black ink for headings & text */
+  --ink-secondary: #5C584E;       /* Muted warm slate for subtitles & metadata */
+  --ink-muted: #8A8474;           /* Subtle captions & timestamps */
+
+  /* Spiritual & Administrative Accents */
+  --emerald-950: #04241B;         /* Night forest */
+  --emerald-900: #083428;         /* Deepest sanctuary green */
+  --emerald-800: #0A3C2F;         /* Primary brand emerald */
+  --emerald-700: #0F513F;         /* Interactive emerald */
+  --emerald-100: #D8E8E2;         /* Soft sage tint */
+  --emerald-50: #EEF5F2;          /* Lightest prayer hall wash */
+
+  --amber-seal: #8C4E23;          /* Aesop amber apothecary accent */
+  --amber-soft: #B87333;          /* Warm bronze / gold rule */
+  --amber-100: #F6EDE4;           /* Amber parchment tint */
+
+  --danger-ink: #9A2C2C;          /* Muted madder red for expenses / alerts */
+  --danger-wash: #FBF0F0;         /* Soft blush alert wash */
+  --success-ink: #1B664B;         /* Forest green for revenues / verified */
+  --success-wash: #EBF5F0;        /* Pale tea wash */
+
+  /* Typography Stacks */
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Spacing Scale (Aesop 8-pt Ladder) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Geometry & Shadows */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Tactile Paper Elevation */
+  --shadow-subtle: 0 1px 3px rgba(28, 28, 26, 0.04);
+  --shadow-card: 0 4px 16px rgba(28, 28, 26, 0.05), 0 1px 2px rgba(28, 28, 26, 0.03);
+  --shadow-float: 0 16px 36px rgba(28, 28, 26, 0.08), 0 4px 12px rgba(28, 28, 26, 0.04);
+
+  --transition-smooth: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--ground);
+  color: var(--ink-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   1. Masthead / Navigation (Aesop Style: All-Text, Letter-Spaced, Understated)
+   ========================================================================== */
+.site-masthead {
+  background-color: var(--emerald-900);
+  border-bottom: 1px solid rgba(220, 213, 197, 0.18);
+  color: #FCFAF6;
+  padding: var(--space-4) var(--space-6);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.masthead-inner {
+  max-width: 1540px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-monogram {
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(220, 213, 197, 0.4);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--ground);
+}
+
+.brand-details h1 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brand-subtitle-tag {
+  font-size: 0.78rem;
+  color: rgba(244, 241, 234, 0.75);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.masthead-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hijri-indicator {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* User Switcher Pill */
+.btn-auth-switch {
+  background: rgba(244, 241, 234, 0.12);
+  border: 1px solid rgba(220, 213, 197, 0.35);
+  color: #FFFFFF;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  transition: all var(--transition-smooth);
+}
+.btn-auth-switch:hover {
+  background: rgba(244, 241, 234, 0.22);
+  border-color: #FFFFFF;
+}
+
+.btn-lang-link {
+  background: transparent;
+  border: 1px solid rgba(220, 213, 197, 0.3);
+  color: #FFFFFF;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-smooth);
+}
+.btn-lang-link:hover {
+  background: #FFFFFF;
+  color: var(--emerald-900);
+}
+
+/* ==========================================================================
+   2. Main Layout (Editorial Sidebar & Gallery Stage)
+   ========================================================================== */
+.portal-container {
+  display: flex;
+  max-width: 1540px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+}
+
+.editorial-sidebar {
+  width: 280px;
+  background-color: var(--surface);
+  border-right: 1px solid var(--border-hairline);
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sidebar-category-header {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  padding: var(--space-4) var(--space-3) var(--space-2) var(--space-3);
+  border-bottom: 1px solid rgba(220, 213, 197, 0.5);
+  margin-bottom: var(--space-2);
+}
+
+.editorial-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all var(--transition-smooth);
+}
+
+.editorial-nav-btn:hover {
+  background: var(--ground);
+  color: var(--ink-primary);
+  border-color: var(--border-hairline);
+}
+
+.editorial-nav-btn.active {
+  background: var(--surface-raised);
+  color: var(--emerald-900);
+  font-weight: 700;
+  border-color: var(--border-hairline);
+  box-shadow: var(--shadow-subtle);
+  border-left: 3px solid var(--emerald-800);
+}
+
+.editorial-nav-btn .icon {
+  font-size: 1.15rem;
+  width: 22px;
+  text-align: center;
+}
+
+.portal-stage {
+  flex: 1;
+  padding: var(--space-6) var(--space-7);
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   3. Architectural Greeting & Philosophy Header
+   ========================================================================== */
+.editorial-hero-banner {
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  position: relative;
+  border-left: 4px solid var(--emerald-800);
+}
+
+.editorial-hero-banner h2 {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--emerald-900);
+  line-height: 1.3;
+}
+
+.editorial-hero-banner p {
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  margin-top: var(--space-2);
+  max-width: 680px;
+}
+
+/* ==========================================================================
+   4. Metric Stones (Clean, Calm, High Legibility Figures)
+   ========================================================================== */
+.metric-stones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.stone-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-subtle);
+  transition: all var(--transition-smooth);
+}
+.stone-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+  border-color: var(--emerald-800);
+}
+
+.stone-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-2);
+}
+
+.stone-value {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+.stone-sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-top: var(--space-2);
+}
+
+/* ==========================================================================
+   5. Action Ribbon & Aesop Buttons
+   ========================================================================== */
+.editorial-action-ribbon {
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-subtle);
+}
+
+.ribbon-title {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--emerald-900);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.action-buttons-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Buttons */
+.btn-aesop {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all var(--transition-smooth);
+}
+
+.btn-aesop-primary {
+  background-color: var(--emerald-800);
+  color: #FFFFFF;
+  border-color: var(--emerald-800);
+}
+.btn-aesop-primary:hover {
+  background-color: var(--emerald-700);
+  border-color: var(--emerald-700);
+  box-shadow: 0 4px 12px rgba(10, 60, 47, 0.2);
+}
+
+.btn-aesop-secondary {
+  background-color: var(--surface-raised);
+  color: var(--ink-primary);
+  border-color: var(--border-hairline);
+}
+.btn-aesop-secondary:hover {
+  background-color: var(--ground);
+  border-color: var(--ink-secondary);
+}
+
+.btn-aesop-whatsapp {
+  background-color: var(--success-wash);
+  color: var(--success-ink);
+  border-color: rgba(27, 102, 75, 0.3);
+}
+.btn-aesop-whatsapp:hover {
+  background-color: var(--success-ink);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   6. Data Tables & Ledger Cards
+   ========================================================================== */
+.editorial-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-subtle);
+  overflow: hidden;
+  margin-bottom: var(--space-6);
+}
+
+.card-topbar {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(244, 241, 234, 0.4);
+}
+
+.card-topbar h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--emerald-900);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.editorial-table th {
+  background-color: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.editorial-table td {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+  vertical-align: middle;
+}
+
+.editorial-table tr:hover td {
+  background-color: var(--surface-subtle);
+}
+
+/* Badges */
+.seal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.seal-income { background-color: var(--success-wash); color: var(--success-ink); border: 1px solid rgba(27, 102, 75, 0.3); }
+.seal-expense { background-color: var(--danger-wash); color: var(--danger-ink); border: 1px solid rgba(154, 44, 44, 0.3); }
+.seal-bpl { background-color: #F8EDE4; color: #9A461E; border: 1px solid #E4CDBC; }
+.seal-pravasi { background-color: #EBF4F7; color: #1E6B80; border: 1px solid #CADFE6; }
+
+/* ==========================================================================
+   7. Modals & Dialogs
+   ========================================================================== */
+.editorial-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 28, 26, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-4);
+}
+
+.editorial-modal-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  max-width: 640px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header-bar {
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--surface-subtle);
+}
+
+.modal-header-bar h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--emerald-900);
+}
+
+.modal-body-content {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+}
+
+.form-input {
+  padding: 10px 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color var(--transition-smooth);
+}
+.form-input:focus {
+  border-color: var(--emerald-800);
+  box-shadow: 0 0 0 2px var(--emerald-100);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .portal-container {
+    flex-direction: column;
+  }
+  .editorial-sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .sidebar-category-header { display: none; }
+  .portal-stage { padding: var(--space-4); }
+}

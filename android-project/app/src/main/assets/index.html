@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് പോർട്ടൽ</title>
+  <meta name="theme-color" content="#064E3B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Muhaymin Mahall">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon">🕌</div>
+      <div class="brand-text">
+        <h1>
+          <span>മസ്ജിദുൽ മുഹൈമിൻ</span>
+          <span class="admin-badge">സെക്രട്ടറി (അഡ്മിൻ)</span>
+        </h1>
+        <div class="brand-subtitle" id="navSubtitle">മസ്ജിദുൽ മുഹൈമിൻ മഹല്ല് ജമാഅത്ത് | Reg No: JMT-MM-2026/042</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="hijri-badge">
+        <span>🌙</span>
+        <span id="hijriDateDisplay">ജുമാദുൽ ആഖിർ 9, 1448 AH</span>
+      </div>
+
+      <!-- User Profile Indicator -->
+      <div class="user-profile-badge" id="userProfileBadge">
+        <span class="role-icon" id="roleIcon">👑</span>
+        <span class="role-name" id="roleName">സെക്രട്ടറി (അഡ്മിൻ)</span>
+      </div>
+
+      <!-- Theme Showroom Link -->
+      <a href="/styles-showroom.html" class="btn-lang" title="ഡിസൈൻ ശൈലികൾ കാണുക" style="background:rgba(251,191,36,0.2); border-color:var(--gold-400);">
+        <span>🎨</span>
+        <span>തീമുകൾ (Styles)</span>
+      </a>
+
+      <!-- Direct Link to English Page -->
+      <a href="/en" class="btn-lang" title="Switch to English Version">
+        <span>🇬🇧</span>
+        <span>English</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- APP CONTAINER -->
+  <div class="app-container">
+
+    <!-- SIDEBAR NAVIGATION (MALAYALAM) -->
+    <aside class="sidebar">
+      <div class="sidebar-heading">പ്രധാന വിഭാഗം</div>
+      <button class="nav-item active" onclick="switchView('overview')" data-view="overview">
+        <span class="icon">📊</span>
+        <span class="nav-label">ഡാഷ്‌ബോർഡ്</span>
+      </button>
+
+      <div class="sidebar-heading">കമ്യൂണിറ്റി & അംഗങ്ങൾ</div>
+      <button class="nav-item" onclick="switchView('families')" data-view="families">
+        <span class="icon">👥</span>
+        <span class="nav-label">മഹല്ല് അംഗങ്ങൾ</span>
+      </button>
+      <button class="nav-item" onclick="switchView('pravasi')" data-view="pravasi">
+        <span class="icon">✈️</span>
+        <span class="nav-label">പ്രവാസി ഡയറക്ടറി</span>
+      </button>
+      <button class="nav-item" onclick="switchView('blood')" data-view="blood">
+        <span class="icon">🩸</span>
+        <span class="nav-label">രക്തബാങ്ക്</span>
+      </button>
+
+      <div class="sidebar-heading">സാമ്പത്തിക കണക്കുകൾ</div>
+      <button class="nav-item" onclick="switchView('finance')" data-view="finance">
+        <span class="icon">💰</span>
+        <span class="nav-label">വരവ് - ചെലവ് കണക്കുകൾ</span>
+      </button>
+      <button class="nav-item" onclick="switchView('dues')" data-view="dues">
+        <span class="icon">💳</span>
+        <span class="nav-label">മാസവരി & കുടിശ്ശിക</span>
+      </button>
+
+      <div class="sidebar-heading">സേവനങ്ങളും സ്ഥാപനങ്ങളും</div>
+      <button class="nav-item" onclick="switchView('announcements')" data-view="announcements">
+        <span class="icon">📢</span>
+        <span class="nav-label">അറിയിപ്പുകൾ & WhatsApp</span>
+      </button>
+      <button class="nav-item" onclick="switchView('registries')" data-view="registries">
+        <span class="icon">📜</span>
+        <span class="nav-label">നിക്കാഹ് & സർട്ടിഫിക്കറ്റുകൾ</span>
+      </button>
+      <button class="nav-item" onclick="switchView('tenants')" data-view="tenants">
+        <span class="icon">🏪</span>
+        <span class="nav-label">വഖഫ് സ്വത്ത് & വാടക</span>
+      </button>
+      <button class="nav-item" onclick="switchView('welfare')" data-view="welfare">
+        <span class="icon">🤝</span>
+        <span class="nav-label">സകാത്ത് & സാന്ത്വനം</span>
+      </button>
+
+      <div class="sidebar-heading">സിസ്റ്റം & ക്രമീകരണങ്ങൾ</div>
+      <button class="nav-item" onclick="switchView('settings')" data-view="settings">
+        <span class="icon">⚙️</span>
+        <span class="nav-label">മഹല്ല് ക്രമീകരണങ്ങൾ</span>
+      </button>
+    </aside>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="main-content" id="mainContent">
+      <!-- Views will be dynamically injected here -->
+    </main>
+
+  </div>
+
+  <!-- NATIVE MOBILE BOTTOM NAVIGATION BAR (MALAYALAM) -->
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-tab-btn active" onclick="switchView('overview')" data-view="overview">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">ഹോം</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('families')" data-view="families">
+      <span class="tab-icon">👥</span>
+      <span class="tab-label">അംഗങ്ങൾ</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('finance')" data-view="finance">
+      <span class="tab-icon">💰</span>
+      <span class="tab-label">കണക്കുകൾ</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('dues')" data-view="dues">
+      <span class="tab-icon">💳</span>
+      <span class="tab-label">മാസവരി</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('settings')" data-view="settings">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">ക്രമീകരണങ്ങൾ</span>
+    </button>
+  </nav>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalContainer"></div>
+
+  <!-- PRINTABLE CERTIFICATE AREA -->
+  <div id="printArea" class="print-area"></div>
+
+  <!-- SCRIPTS -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masjidul Muhaymin - Design System & Style Previews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .showroom-header {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-title p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 0.6rem 1.25rem;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn-action:hover {
+      background: #fbbf24;
+      color: #064e3b;
+      border-color: #fbbf24;
+      transform: translateY(-2px);
+    }
+
+    /* THEME SELECTION BAR */
+    .themes-carousel {
+      background: #1e293b;
+      padding: 1rem 2.5rem;
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-card-btn {
+      flex: 1;
+      min-width: 240px;
+      background: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-card-btn:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .theme-card-btn.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.06);
+      box-shadow: 0 0 0 2px #fbbf24, 0 12px 30px -5px rgba(251, 191, 36, 0.25);
+    }
+
+    .theme-card-btn .swatches {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+    .theme-card-btn .swatches span { flex: 1; }
+
+    .theme-card-btn .t-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .theme-card-btn .t-desc {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* PREVIEW CONTAINER */
+    .preview-stage {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .live-app-frame-wrap {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #020617;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
+    }
+
+    .browser-mock-bar {
+      background: #1e293b;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .browser-dots { display: flex; gap: 6px; }
+    .browser-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .browser-address {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 0.35rem 1.2rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 720px;
+      border: none;
+      background: #fff;
+    }
+
+    /* THEME SPECIFICATION CARDS */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .spec-card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .spec-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .spec-card p {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .spec-tokens {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .token-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .token-row .lbl { color: #94a3b8; }
+    .token-row .val { font-weight: 700; color: #f8fafc; font-family: monospace; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="showroom-header">
+    <div class="header-title">
+      <h1><span>🕌</span> Masjidul Muhaymin Design System Showroom</h1>
+      <p>Explore 4 custom-crafted aesthetics tailored for Mahall & Mosque administrative management.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-action" onclick="applyThemeToMainApp()">⚡ Apply Active Theme to App</button>
+      <a href="/" class="btn-action">← Return to App (മലയാളം)</a>
+      <a href="/en" class="btn-action">← Return to App (English)</a>
+    </div>
+  </header>
+
+  <!-- THEME SELECTOR CAROUSEL -->
+  <div class="themes-carousel">
+    <!-- Theme 1: Emerald & Gold Heritage (Default) -->
+    <div class="theme-card-btn active" onclick="selectTheme('heritage', this)">
+      <div class="swatches">
+        <span style="background:#064e3b;"></span>
+        <span style="background:#065f46;"></span>
+        <span style="background:#f59e0b;"></span>
+        <span style="background:#fbbf24;"></span>
+        <span style="background:#f8fafc;"></span>
+      </div>
+      <div class="t-title">
+        <span>1. Emerald Heritage (ഇസ്ലാമിക് പാരമ്പര്യം)</span>
+        <span style="color:#fbbf24;">✓ Active</span>
+      </div>
+      <div class="t-desc">
+        Deep emerald green with warm royal gold accents and soft paper textures. Reverent, authentic, and prestigious.
+      </div>
+    </div>
+
+    <!-- Theme 2: Minimalist Clean White & Teal (Linear / Modern SaaS) -->
+    <div class="theme-card-btn" onclick="selectTheme('linear', this)">
+      <div class="swatches">
+        <span style="background:#0f172a;"></span>
+        <span style="background:#0284c7;"></span>
+        <span style="background:#06b6d4;"></span>
+        <span style="background:#e2e8f0;"></span>
+        <span style="background:#ffffff;"></span>
+      </div>
+      <div class="t-title">
+        <span>2. Modern Minimalist (ലീനിയർ ശൈലി)</span>
+      </div>
+      <div class="t-desc">
+        Ultra-clean modern workspace with crisp borders, subtle slate contrast, and vibrant ocean teal indicators.
+      </div>
+    </div>
+
+    <!-- Theme 3: Royal Ottoman Velvet & Gold (Majestic Dark / Midnight) -->
+    <div class="theme-card-btn" onclick="selectTheme('ottoman', this)">
+      <div class="swatches">
+        <span style="background:#090d16;"></span>
+        <span style="background:#131d2e;"></span>
+        <span style="background:#d97706;"></span>
+        <span style="background:#fef08a;"></span>
+        <span style="background:#1e293b;"></span>
+      </div>
+      <div class="t-title">
+        <span>3. Royal Midnight (നൈറ്റ് മോഡ് രാജകീയം)</span>
+      </div>
+      <div class="t-desc">
+        Deep dark obsidian backdrop with shimmering metallic gold borders and glowing badges. Ideal for night-time committee work.
+      </div>
+    </div>
+
+    <!-- Theme 4: Earth Tone Sandstone & Olive (Andalusian Architecture) -->
+    <div class="theme-card-btn" onclick="selectTheme('andalusian', this)">
+      <div class="swatches">
+        <span style="background:#365314;"></span>
+        <span style="background:#4d7c0f;"></span>
+        <span style="background:#d97706;"></span>
+        <span style="background:#fef3c7;"></span>
+        <span style="background:#fffbeb;"></span>
+      </div>
+      <div class="t-title">
+        <span>4. Andalusian Sand & Olive (അന്തലൂസിയൻ കാൻവാസ്)</span>
+      </div>
+      <div class="t-desc">
+        Warm limestone paper, olive grove green, and terracotta ochre. Gentle on the eyes, warm, and highly readable in sunlight.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE INTERACTIVE PREVIEW STAGE -->
+  <main class="preview-stage">
+    <div class="live-app-frame-wrap">
+      <div class="browser-mock-bar">
+        <div class="browser-dots">
+          <span class="dot-red"></span>
+          <span class="dot-yellow"></span>
+          <span class="dot-green"></span>
+        </div>
+        <div class="browser-address">
+          <span>🔒 https://masjidul-muhaymin.mahall/portal (Live Interactive Preview)</span>
+        </div>
+        <div style="font-size:0.75rem; color:#fbbf24; font-weight:700;">
+          Interactive View: Click anywhere inside to test transactions, receipts, & directories
+        </div>
+      </div>
+      <iframe id="previewIframe" class="preview-iframe" src="/en"></iframe>
+    </div>
+
+    <!-- STYLE CRITIQUE & DESIGN TOKENS -->
+    <div class="spec-grid" id="specGrid">
+      <div class="spec-card">
+        <h3><span>🎨</span> Visual Hierarchy & Palette</h3>
+        <p id="specPaletteDesc">
+          Primary deep emerald (#065f46) anchors the spiritual identity, supported by dual warm gold gradients (#d97706 / #fbbf24) for actions and balances.
+        </p>
+        <div class="spec-tokens">
+          <div class="token-row"><span class="lbl">Primary</span><span class="val" id="tokenPrimary">#065f46 (Emerald 800)</span></div>
+          <div class="token-row"><span class="lbl">Accent</span><span class="val" id="tokenAccent">#fbbf24 (Gold 400)</span></div>
+          <div class="token-row"><span class="lbl">Canvas</span><span class="val" id="tokenCanvas">#f8fafc (Slate 50)</span></div>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>✍️</span> Typography & Readability</h3>
+        <p id="specTypographyDesc">
+          Plus Jakarta Sans paired with native Noto Sans Malayalam for high legibility across numbers, currencies, and Malayalam script.
+        </p>
+        <div class="spec-tokens">
+          <div class="token-row"><span class="lbl">Body Font</span><span class="val" id="tokenFont">Plus Jakarta Sans / Noto Sans</span></div>
+          <div class="token-row"><span class="lbl">Heading Weight</span><span class="val">800 ExtraBold</span></div>
+          <div class="token-row"><span class="lbl">Numbers / Rupee</span><span class="val">Tabular Figures (Monospace-aligned)</span></div>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>📐</span> Micro-Interactions & Print Fidelity</h3>
+        <p>
+          Every card features subtle glassmorphism borders. Official receipts and NOC certificates are styled with crisp vector QR codes and printable high-contrast layouts.
+        </p>
+        <div class="spec-tokens">
+          <div class="token-row"><span class="lbl">Card Radius</span><span class="val">16px (radius-xl)</span></div>
+          <div class="token-row"><span class="lbl">Elevation</span><span class="val">Multi-layer soft ambient shadows</span></div>
+          <div class="token-row"><span class="lbl">Print Output</span><span class="val">A4 High-Contrast Clean Monochrome</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentSelectedTheme = 'heritage';
+
+    const THEME_SPECS = {
+      heritage: {
+        paletteDesc: "Primary deep emerald (#065f46) anchors the spiritual identity, supported by dual warm gold gradients (#d97706 / #fbbf24) for actions and balances.",
+        primary: "#065f46 (Emerald 800)",
+        accent: "#fbbf24 (Gold 400)",
+        canvas: "#f8fafc (Slate 50)",
+        font: "Plus Jakarta Sans / Noto Sans Malayalam",
+        fontDesc: "Plus Jakarta Sans paired with native Noto Sans Malayalam for high legibility across numbers, currencies, and Malayalam script."
+      },
+      linear: {
+        paletteDesc: "Cool technical slate (#0f172a) with modern precision cyan-blue (#0284c7) accents. Clean and fast, inspired by Linear and high-productivity SaaS.",
+        primary: "#0f172a (Deep Slate 900)",
+        accent: "#0284c7 (Sky Blue 600)",
+        canvas: "#ffffff (Pure White)",
+        font: "Inter / Plus Jakarta Sans",
+        fontDesc: "Ultra-sharp sans-serif optimized for tabular density, rapid search, and high-frequency accounting tasks."
+      },
+      ottoman: {
+        paletteDesc: "Midnight obsidian (#090d16) and sapphire dark canvas with glowing illuminated gold borders. Striking, low-glare, and prestigious.",
+        primary: "#090d16 (Midnight Obsidian)",
+        accent: "#f59e0b (Illuminated Gold)",
+        canvas: "#0f172a (Dark Slate)",
+        font: "Playfair Display / Plus Jakarta Sans",
+        fontDesc: "Classical serif headings combined with ultra-legible modern digits for high visual impact in darker lighting."
+      },
+      andalusian: {
+        paletteDesc: "Warm architectural limestone canvas (#fffbeb) complemented by olive garden green (#365314) and terracotta saffron. Organic and dignified.",
+        primary: "#365314 (Olive Green 900)",
+        accent: "#d97706 (Terracotta Amber)",
+        canvas: "#fffbeb (Warm Sandstone 50)",
+        font: "Outfit / Noto Sans Malayalam",
+        fontDesc: "Warm geometric typography providing an inviting and comforting feel for community members and elders."
+      }
+    };
+
+    function selectTheme(themeKey, cardEl) {
+      currentSelectedTheme = themeKey;
+      document.querySelectorAll('.theme-card-btn').forEach(btn => btn.classList.remove('active'));
+      cardEl.classList.add('active');
+
+      const spec = THEME_SPECS[themeKey];
+      document.getElementById('specPaletteDesc').textContent = spec.paletteDesc;
+      document.getElementById('tokenPrimary').textContent = spec.primary;
+      document.getElementById('tokenAccent').textContent = spec.accent;
+      document.getElementById('tokenCanvas').textContent = spec.canvas;
+      document.getElementById('tokenFont').textContent = spec.font;
+      document.getElementById('specTypographyDesc').textContent = spec.fontDesc;
+
+      // Update iframe with selected theme
+      const iframe = document.getElementById('previewIframe');
+      iframe.contentWindow.postMessage({ type: 'SET_THEME', theme: themeKey }, '*');
+      localStorage.setItem('mahall_theme', themeKey);
+    }
+
+    function applyThemeToMainApp() {
+      localStorage.setItem('mahall_theme', currentSelectedTheme);
+      alert(`Applied "${currentSelectedTheme.toUpperCase()}" theme as the default style across the Mahall application!`);
+      const iframe = document.getElementById('previewIframe');
+      iframe.contentWindow.postMessage({ type: 'SET_THEME', theme: currentSelectedTheme }, '*');
+    }
+  </script>
+</body>
+</html>

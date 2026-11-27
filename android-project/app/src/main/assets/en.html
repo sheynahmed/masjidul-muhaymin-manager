@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Masjidul Muhaymin Mahall Portal</title>
+  <meta name="theme-color" content="#064E3B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Muhaymin Mahall">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon">🕌</div>
+      <div class="brand-text">
+        <h1>
+          <span>Masjidul Muhaymin</span>
+          <span class="admin-badge">Secretary (Admin)</span>
+        </h1>
+        <div class="brand-subtitle" id="navSubtitle">Masjidul Muhaymin Mahall Jamaat | Reg No: JMT-MM-2026/042</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="hijri-badge">
+        <span>🌙</span>
+        <span id="hijriDateDisplay">Jumada II 9, 1448 AH</span>
+      </div>
+
+      <!-- User Profile Indicator -->
+      <div class="user-profile-badge" id="userProfileBadge">
+        <span class="role-icon" id="roleIcon">👑</span>
+        <span class="role-name" id="roleName">Secretary (Admin)</span>
+      </div>
+
+      <!-- Theme Showroom Link -->
+      <a href="/styles-showroom.html" class="btn-lang" title="Preview and Change Design Themes" style="background:rgba(251,191,36,0.2); border-color:var(--gold-400);">
+        <span>🎨</span>
+        <span>Themes</span>
+      </a>
+
+      <!-- Direct Link to Malayalam Page -->
+      <a href="/" class="btn-lang" title="Switch to Malayalam Version">
+        <span>🇮🇳</span>
+        <span>മലയാളം</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- APP CONTAINER -->
+  <div class="app-container">
+
+    <!-- SIDEBAR NAVIGATION (ENGLISH) -->
+    <aside class="sidebar">
+      <div class="sidebar-heading">MAIN</div>
+      <button class="nav-item active" onclick="switchView('overview')" data-view="overview">
+        <span class="icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <div class="sidebar-heading">COMMUNITY</div>
+      <button class="nav-item" onclick="switchView('families')" data-view="families">
+        <span class="icon">👥</span>
+        <span class="nav-label">Members Directory</span>
+      </button>
+      <button class="nav-item" onclick="switchView('pravasi')" data-view="pravasi">
+        <span class="icon">✈️</span>
+        <span class="nav-label">Pravasi / NRI Directory</span>
+      </button>
+      <button class="nav-item" onclick="switchView('blood')" data-view="blood">
+        <span class="icon">🩸</span>
+        <span class="nav-label">Blood Bank Directory</span>
+      </button>
+
+      <div class="sidebar-heading">FINANCE & ACCOUNTS</div>
+      <button class="nav-item" onclick="switchView('finance')" data-view="finance">
+        <span class="icon">💰</span>
+        <span class="nav-label">Accounts & Daybook</span>
+      </button>
+      <button class="nav-item" onclick="switchView('dues')" data-view="dues">
+        <span class="icon">💳</span>
+        <span class="nav-label">Monthly Subscriptions</span>
+      </button>
+
+      <div class="sidebar-heading">SERVICES & INSTITUTIONS</div>
+      <button class="nav-item" onclick="switchView('announcements')" data-view="announcements">
+        <span class="icon">📢</span>
+        <span class="nav-label">Notices & WhatsApp Broadcast</span>
+      </button>
+      <button class="nav-item" onclick="switchView('registries')" data-view="registries">
+        <span class="icon">📜</span>
+        <span class="nav-label">Nikah & Certificates</span>
+      </button>
+      <button class="nav-item" onclick="switchView('tenants')" data-view="tenants">
+        <span class="icon">🏪</span>
+        <span class="nav-label">Waqf Assets & Rent</span>
+      </button>
+      <button class="nav-item" onclick="switchView('welfare')" data-view="welfare">
+        <span class="icon">🤝</span>
+        <span class="nav-label">Charity</span>
+      </button>
+
+      <div class="sidebar-heading">SYSTEM & SETTINGS</div>
+      <button class="nav-item" onclick="switchView('settings')" data-view="settings">
+        <span class="icon">⚙️</span>
+        <span class="nav-label">Jamaat Settings</span>
+      </button>
+    </aside>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="main-content" id="mainContent">
+      <!-- Views will be dynamically injected here -->
+    </main>
+
+  </div>
+
+  <!-- NATIVE MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-tab-btn active" onclick="switchView('overview')" data-view="overview">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">Home</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('families')" data-view="families">
+      <span class="tab-icon">👥</span>
+      <span class="tab-label">Directory</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('finance')" data-view="finance">
+      <span class="tab-icon">💰</span>
+      <span class="tab-label">Accounts</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('dues')" data-view="dues">
+      <span class="tab-icon">💳</span>
+      <span class="tab-label">Dues</span>
+    </button>
+    <button class="mobile-tab-btn" onclick="switchView('settings')" data-view="settings">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">Settings</span>
+    </button>
+  </nav>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalContainer"></div>
+
+  <!-- PRINTABLE CERTIFICATE AREA -->
+  <div id="printArea" class="print-area"></div>
+
+  <!-- SCRIPTS -->
+  <script src="app.js"></script>
+</body>
+</html>

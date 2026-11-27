@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#042F2E"/>
+      <stop offset="60%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-dasharray="8 8"/>
+  
+  <!-- Mosque Dome & Crescent Silhouette -->
+  <path d="M256 120 C210 170 170 230 170 280 L342 280 C342 230 302 170 256 120 Z" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M150 280 L362 280 L362 380 L150 380 Z" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M216 380 L216 305 C216 285 296 285 296 305 L296 380 Z" fill="#064E3B"/>
+  
+  <!-- Minarets -->
+  <rect x="110" y="190" width="24" height="190" rx="4" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M110 190 L122 155 L134 190 Z" fill="url(#goldGrad)"/>
+  
+  <rect x="378" y="190" width="24" height="190" rx="4" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M378 190 L390 155 L402 190 Z" fill="url(#goldGrad)"/>
+  
+  <!-- Golden Crescent on Center Dome -->
+  <path d="M256 75 A18 18 0 1 1 270 95 A14 14 0 1 0 256 75 Z" fill="url(#goldGrad)"/>
+</svg>
