@@ -179,15 +179,6 @@ function setRegisterType(type) {
   renderAuthScreen();
 }
 
-function quickFillLogin(username, password) {
-  const u = document.getElementById('login_username');
-  const p = document.getElementById('login_password');
-  if (u) u.value = username;
-  if (p) p.value = password;
-  const form = document.getElementById('authLoginForm');
-  if (form) form.requestSubmit();
-}
-
 function renderAuthScreen(container) {
   if (!container) container = document.getElementById('mainContent');
   if (!container) return;
@@ -240,13 +231,10 @@ function renderAuthLoginForm() {
     </form>
 
     <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px dashed #e2e8f0; text-align:center;">
-      <div style="font-size:0.75rem; color:#64748b; font-weight:700; margin-bottom:0.65rem;">QUICK ACCESS SHORTCUTS</div>
-      <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary" onclick="quickFillLogin('admin', 'admin123')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
-          👑 Shaheen (Admin)
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="setAuthTab('register')" style="font-size:0.75rem; padding:0.4rem 0.65rem;">
-          ➕ Create New Account
+      <div style="font-size:0.85rem; color:#64748b;">
+        New Mahall Member? 
+        <button type="button" class="btn btn-secondary" onclick="setAuthTab('register')" style="font-size:0.8rem; padding:0.35rem 0.75rem; margin-left:0.4rem; font-weight:700;">
+          ➕ Create Account
         </button>
       </div>
     </div>
@@ -593,73 +581,17 @@ window.fetch = async function(url, options = {}) {
     throw err;
   }
 
-  // If unauthorized on any internal API call, auto-recover session and retry seamlessly
+  // If unauthorized on any internal API call, route directly to login screen
   if (res.status === 401 && typeof url === 'string' && url.startsWith('/api/') && !url.includes('/api/auth/login')) {
-    console.warn('Unauthorized 401 on:', url, '- refreshing session...');
     localStorage.removeItem('mahall_token');
-
-    if (!window._isAutoReauthenticating) {
-      window._isAutoReauthenticating = true;
-      try {
-        const role = (currentUser && currentUser.role === 'user') ? 'user' : 'admin';
-        await quickLoginRole(role);
-      } catch (err) {
-        console.warn('Session refresh error:', err);
-      } finally {
-        window._isAutoReauthenticating = false;
-      }
-
-      const newToken = localStorage.getItem('mahall_token');
-      if (newToken) {
-        if (options.headers instanceof Headers) {
-          options.headers.set('Authorization', `Bearer ${newToken}`);
-        } else if (Array.isArray(options.headers)) {
-          options.headers = options.headers.filter(h => h[0] !== 'Authorization');
-          options.headers.push(['Authorization', `Bearer ${newToken}`]);
-        } else {
-          options.headers['Authorization'] = `Bearer ${newToken}`;
-        }
-        res = await nativeFetch(targetUrl, options);
-      }
-    }
+    localStorage.removeItem('mahall_user');
+    currentUser = null;
+    document.body.classList.add('logged-out');
+    updateAuthPillDisplay();
+    renderAuthScreen();
   }
   return res;
 };
-
-async function quickLoginRole(role) {
-  const targetRole = role === 'admin' ? 'admin' : 'member';
-  const credentials = {
-    username: targetRole,
-    password: targetRole === 'admin' ? 'admin123' : 'user123',
-    role: targetRole
-  };
-
-  try {
-    const res = await nativeFetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials)
-    });
-    const data = await res.json();
-    if (data.success) {
-      currentUser = {
-        username: data.username,
-        role: data.role,
-        name: data.displayName || (data.role === 'admin' ? 'General Secretary' : 'Abdul Rahman K.V.'),
-        familyId: data.familyId || 'FAM-2026-001',
-        houseNumber: data.houseNumber || '112',
-        title: data.role === 'admin' ? (currentLang === 'ml' ? 'സെക്രട്ടറി (അഡ്മിൻ)' : 'Secretary (Admin)') : (currentLang === 'ml' ? 'മഹല്ല് അംഗം' : 'Mahall Member')
-      };
-      if (data.token) {
-        localStorage.setItem('mahall_token', data.token);
-      }
-      localStorage.setItem('mahall_user', JSON.stringify(currentUser));
-      updateAuthPillDisplay();
-    }
-  } catch (err) {
-    console.warn('quickLoginRole failed:', err);
-  }
-}
 
 // Default language: English (with Malayalam toggle)
 const pageLang = 'en';

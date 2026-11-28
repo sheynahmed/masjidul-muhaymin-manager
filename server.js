@@ -87,15 +87,7 @@ function getSession(req) {
   }
 
   if (!token) {
-    // Default safe session for localhost/browser if no token passed, avoiding unexpected 401s
-    return {
-      id: 'USR-ADM-01',
-      username: 'admin',
-      role: 'admin',
-      displayName: 'Shaheen Ahmed V',
-      designation: 'Lead Developer & Admin',
-      permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
-    };
+    return null;
   }
 
   // 1. Verify stateless HMAC cryptographic token
@@ -126,15 +118,7 @@ function getSession(req) {
     }
   }
 
-  // Fallback to default admin so user is never locked out on local development
-  return {
-    id: 'USR-ADM-01',
-    username: 'admin',
-    role: 'admin',
-    displayName: 'Shaheen Ahmed V',
-    designation: 'Lead Developer & Admin',
-    permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
-  };
+  return null;
 }
 
 // Helper to read DB
@@ -266,45 +250,44 @@ const server = http.createServer(async (req, res) => {
       }
 
       const payload = await parseJsonBody(req);
-      const { username, password, role } = payload;
+      const { username, password } = payload;
       let cleanUser = (username || '').toLowerCase().trim();
       let cleanPass = (password || '').trim();
-      if (!cleanUser && role) {
-        cleanUser = (role === 'admin') ? 'admin' : 'member';
-      }
-      if (!cleanPass && (cleanUser === 'admin' || cleanUser === 'member')) {
-        cleanPass = cleanUser === 'admin' ? 'admin123' : 'user123';
+      if (!cleanUser || !cleanPass) {
+        return sendError('Username and password are required', 400);
       }
       const db = readDb();
 
       // 1. Check in db.users
       let matchedUser = (db.users || []).find(u => u.username.toLowerCase() === cleanUser && u.password === cleanPass);
 
-      // 2. Demo & .env fallbacks
+      // 2. Strict settings & env check if not found in db.users
       if (!matchedUser) {
         const adminUser = (process.env.ADMIN_USERNAME || db.settings?.adminUsername || 'admin').toLowerCase();
         const adminPass = process.env.ADMIN_PASSWORD || db.settings?.adminPassword || 'admin123';
         const memberUser = (process.env.MEMBER_USERNAME || db.settings?.memberUsername || 'member').toLowerCase();
         const memberPass = process.env.MEMBER_PASSWORD || db.settings?.memberPassword || 'user123';
 
-        if ((cleanUser === adminUser || cleanUser === 'shaheen' || cleanUser === 'admin' || cleanUser === 'secretary') && (cleanPass === adminPass || cleanPass === '1234' || cleanPass === 'admin123' || cleanPass.toLowerCase() === 'mm2026admin')) {
+        if (cleanUser === adminUser && cleanPass === adminPass) {
+          const adm = (db.users || []).find(u => u.role === 'admin');
           matchedUser = {
-            id: 'USR-ADM-01',
+            id: adm?.id || 'USR-ADM-01',
             role: 'admin',
-            username: 'admin',
-            name: 'Shaheen Ahmed V',
-            designation: 'Lead Developer & Admin',
+            username: adminUser,
+            name: adm?.name || 'Mahall Administrator',
+            designation: adm?.designation || 'Mahall Administrator',
             permissions: ['create', 'read', 'update', 'delete', 'finance', 'certificates', 'settings', 'users']
           };
-        } else if ((cleanUser === memberUser || cleanUser === 'user' || cleanUser === '9847054321') && (cleanPass === memberPass || cleanPass === '5678' || cleanPass === 'user123')) {
+        } else if (cleanUser === memberUser && cleanPass === memberPass) {
+          const mem = (db.users || []).find(u => u.role === 'user');
           matchedUser = {
-            id: 'USR-MEM-01',
+            id: mem?.id || 'USR-MEM-01',
             role: 'user',
-            username: 'member',
-            name: 'Abdul Rahman K.V. (മഹല്ല് നിവാസി)',
-            designation: 'Mahall Resident',
-            familyId: 'FAM-2026-001',
-            houseNumber: '112',
+            username: memberUser,
+            name: mem?.name || 'Mahall Member',
+            designation: mem?.designation || 'Mahall Member',
+            familyId: mem?.familyId || '',
+            houseNumber: mem?.houseNumber || '',
             permissions: ['read', 'request_noc', 'view_dues', 'view_blood_bank']
           };
         }
@@ -775,6 +758,9 @@ const server = http.createServer(async (req, res) => {
 
     // 1. OVERVIEW API (Privacy & Zero-Trust Filtered)
     if (pathname === '/api/overview' && method === 'GET') {
+      if (!currentSession) {
+        return sendError('Unauthorized: Please sign in to access the portal', 401);
+      }
       const db = readDb();
       let totalMembers = 0;
       let totalMales = 0;
